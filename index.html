@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Logistics & SCM Pro Toolkit — Bộ Công Cụ Thực Chiến</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0f2942; --navy2: #163a5f; --blue: #2563eb; --teal: #0d9488;
+    --amber: #d97706; --red: #dc2626; --green: #16a34a; --purple: #7c3aed;
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  /* Topbar */
+  header {
+    background: linear-gradient(135deg, #0f2942 0%, #1e3a8a 60%, #0f766e 100%);
+    color: #fff; padding: 18px 24px; box-shadow: 0 4px 16px rgba(15,41,66,0.22);
+  }
+  .hdr { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.45rem; letter-spacing: 0.2px; }
+  header p { font-size: 0.86rem; color: #cbd5e1; margin-top: 2px; }
+  .hdr-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hdr-pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: #fff; text-decoration: none; }
+  .hdr-pill:hover { background: rgba(255,255,255,0.28); }
+
+  /* Navigation */
+  .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+  .nav { max-width: 1280px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; }
+  .nav-btn {
+    border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted);
+    padding: 9px 15px; border-radius: 10px; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: all 0.16s;
+  }
+  .nav-btn:hover { border-color: #93c5fd; color: var(--navy); }
+  .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 3px 10px rgba(15,41,66,0.2); }
+
+  .container { max-width: 1280px; margin: 22px auto; padding: 0 18px 56px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: start; }
+  .grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .kpi.hl { background: #eff6ff; border-color: #93c5fd; }
+  .kpi.ok { background: #f0fdf4; border-color: #86efac; }
+  .kpi.warn { background: #fffbeb; border-color: #fcd34d; }
+  .kpi-lbl { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .kpi-val { font-size: 1.32rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 20px 22px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); margin-bottom: 18px; }
+  .card-title { font-size: 1.08rem; font-weight: 800; color: var(--navy); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .b-blue { background: #dbeafe; color: var(--blue); }
+  .b-teal { background: #ccfbf1; color: var(--teal); }
+  .b-green { background: #dcfce7; color: var(--green); }
+  .b-amber { background: #fef3c7; color: var(--amber); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 8px 11px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.93rem; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--blue); }
+
+  .btn { border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .btn-primary { background: var(--blue); color: #fff; } .btn-primary:hover { background: #1d4ed8; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid #cbd5e1; } .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-green { background: var(--green); color: #fff; }
+
+  .chart-box { position: relative; height: 280px; width: 100%; margin-top: 8px; }
+  .note-box { background: #f8fafc; border-left: 4px solid var(--teal); padding: 11px 14px; border-radius: 0 10px 10px 0; font-size: 0.88rem; margin-top: 12px; }
+
+  /* Container visual fill bars */
+  .bar-group { margin-bottom: 12px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+  .bar-track { background: #e2e8f0; height: 14px; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+  /* Checklist */
+  .chk-group { margin-bottom: 16px; }
+  .chk-group h4 { font-size: 0.94rem; color: var(--blue); margin-bottom: 8px; background: #eff6ff; padding: 6px 12px; border-radius: 8px; }
+  .chk-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; border-bottom: 1px dashed #e2e8f0; font-size: 0.9rem; cursor: pointer; }
+  .chk-item:hover { background: #f8fafc; }
+  .chk-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+  .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+
+  /* Table */
+  table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  table.clean-tbl th { background: var(--navy); color: #fff; padding: 8px 10px; text-align: left; }
+  table.clean-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  table.clean-tbl input { width: 68px; padding: 5px 7px; border-radius: 6px; border: 1.5px solid #cbd5e1; text-align: center; font-weight: 700; }
+
+  @media (max-width: 900px) { .grid-2, .grid-eq, .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div>
+      <h1>Logistics & SCM Pro Toolkit</h1>
+      <p>Bộ 5 Công Cụ Web Thực Chiến cho Học Tập & Công Việc Xuất Nhập Khẩu — Chuỗi Cung Ứng</p>
+    </div>
+    <div class="hdr-badges">
+      <span class="hdr-pill">Miễn phí • Chạy trực tiếp</span>
+      <a class="hdr-pill" href="https://dinhtrang1994.github.io/dashboard-on-thi-logistics/" target="_blank">Dashboard Ôn Thi →</a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('cbm', this)">1. Tính CBM & Xếp Container</button>
+    <button class="nav-btn" onclick="switchTab('tco', this)">2. Tính Giá FOB → CIF → TCO</button>
+    <button class="nav-btn" onclick="switchTab('eoq', this)">3. Tối ưu Tồn kho (EOQ • ROP • Q)</button>
+    <button class="nav-btn" onclick="switchTab('doc', this)">4. Checklist Bộ Chứng Từ XNK</button>
+    <button class="nav-btn" onclick="switchTab('ncc', this)">5. Chấm điểm Nhà Cung Cấp (Radar)</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ==================== MODULE 1: CBM & CONTAINER ==================== -->
+  <div id="tab-cbm" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Thông số kiện hàng (Carton / Pallet) <span class="badge b-blue">Vận tải biển & Air</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Chiều Dài (cm)</label><input id="cbm_l" type="number" value="60" oninput="calcCBM()"></div>
+          <div class="field"><label>Chiều Rộng (cm)</label><input id="cbm_w" type="number" value="40" oninput="calcCBM()"></div>
+          <div class="field"><label>Chiều Cao (cm)</label><input id="cbm_h" type="number" value="40" oninput="calcCBM()"></div>
+          <div class="field"><label>Trọng lượng 1 kiện (kg)</label><input id="cbm_wt" type="number" value="18" oninput="calcCBM()"></div>
+          <div class="field"><label>Tổng số kiện (thùng)</label><input id="cbm_qty" type="number" value="280" oninput="calcCBM()"></div>
+          <div class="field"><label>Chọn Container kiểm tra</label>
+            <select id="cbm_cont" onchange="calcCBM()">
+              <option value="20DC">20' DC (Tối đa ~28 CBM • 21.700 kg)</option>
+              <option value="40DC">40' DC (Tối đa ~58 CBM • 26.500 kg)</option>
+              <option value="40HC" selected>40' HC (Tối đa ~68 CBM • 26.500 kg)</option>
+            </select>
+          </div>
+        </div>
+        <div class="note-box" id="cbm_advice"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kết quả CBM & Biểu đồ lấp đầy Container <span class="badge b-teal">Tự động</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Tổng thể tích</div><div class="kpi-val" id="out_cbm">0 m³</div><div class="kpi-sub" id="out_cbm1">0 m³/kiện</div></div>
+          <div class="kpi"><div class="kpi-lbl">Tổng trọng lượng</div><div class="kpi-val" id="out_gw">0 kg</div><div class="kpi-sub" id="out_ton">0 tấn</div></div>
+          <div class="kpi warn"><div class="kpi-lbl">Air Chargeable Wt</div><div class="kpi-val" id="out_cw">0 kg</div><div class="kpi-sub">max(GW, CBM×167)</div></div>
+          <div class="kpi ok"><div class="kpi-lbl">Đề xuất tối ưu</div><div class="kpi-val" id="out_rec">-</div><div class="kpi-sub" id="out_rec_sub"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-meta"><span>Tỷ lệ lấp đầy THỂ TÍCH (CBM)</span><span id="pct_vol">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bar_vol" style="width:0%;background:var(--blue)"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-meta"><span>Tỷ lệ sử dụng TẢI TRỌNG (Weight)</span><span id="pct_wt">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bar_wt" style="width:0%;background:var(--teal)"></div></div>
+        </div>
+        <div class="chart-box" style="height:210px"><canvas id="chartCBM"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULE 2: FOB -> CIF -> TCO ==================== -->
+  <div id="tab-tco" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Nhập dữ liệu Báo giá & Thuế nhập khẩu <span class="badge b-blue">Incoterms 2020</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Giá trị FOB (USD)</label><input id="tco_fob" type="number" value="92000" oninput="calcTCO()"></div>
+          <div class="field"><label>Cước vận tải quốc tế F (USD)</label><input id="tco_f" type="number" value="5200" oninput="calcTCO()"></div>
+          <div class="field"><label>Tỷ lệ phí bảo hiểm r (%)</label><input id="tco_r" type="number" step="0.05" value="0.4" oninput="calcTCO()"></div>
+          <div class="field"><label>Mức bảo hiểm (% CIF)</label>
+            <select id="tco_cov" onchange="calcTCO()">
+              <option value="1.1" selected>110% CIF (Chuẩn Incoterms)</option>
+              <option value="1.0">100% CIF</option>
+            </select>
+          </div>
+          <div class="field"><label>Thuế suất Nhập khẩu (%)</label><input id="tco_duty" type="number" step="0.5" value="5" oninput="calcTCO()"></div>
+          <div class="field"><label>Thuế suất VAT (%)</label><input id="tco_vat" type="number" step="0.5" value="10" oninput="calcTCO()"></div>
+          <div class="field"><label>Local Charges & Thông quan (USD)</label><input id="tco_loc" type="number" value="1450" oninput="calcTCO()"></div>
+          <div class="field"><label>Vận tải nội địa về kho (USD)</label><input id="tco_dom" type="number" value="450" oninput="calcTCO()"></div>
+          <div class="field"><label>Tổng số lượng sản phẩm</label><input id="tco_qty" type="number" value="1000" oninput="calcTCO()"></div>
+          <div class="field"><label>Tỷ giá (VND/USD)</label><input id="tco_fx" type="number" value="25500" oninput="calcTCO()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Cơ cấu Giá vốn về kho (Landed Cost / TCO) <span class="badge b-green">Biểu đồ trực quan</span></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-lbl">Phí Bảo hiểm (I)</div><div class="kpi-val" id="o_ins">0</div><div class="kpi-sub">USD</div></div>
+          <div class="kpi hl"><div class="kpi-lbl">Trị giá CIF</div><div class="kpi-val" id="o_cif">0</div><div class="kpi-sub">FOB + F + I</div></div>
+          <div class="kpi warn"><div class="kpi-lbl">Tổng Thuế (NK+VAT)</div><div class="kpi-val" id="o_tax">0</div><div class="kpi-sub" id="o_tax_sub"></div></div>
+          <div class="kpi ok"><div class="kpi-lbl">Tổng TCO về kho</div><div class="kpi-val" id="o_tco">0</div><div class="kpi-sub" id="o_unit"></div></div>
+        </div>
+        <div class="chart-box"><canvas id="chartTCO"></canvas></div>
+        <div class="note-box" id="tco_vnd"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULE 3: EOQ, ROP, SAFETY STOCK ==================== -->
+  <div id="tab-eoq" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Tham số Quản trị Tồn kho <span class="badge b-blue">EOQ • ROP • Bù lỗi</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Nhu cầu hàng năm D (đơn vị/năm)</label><input id="e_d" type="number" value="12000" oninput="calcEOQ()"></div>
+          <div class="field"><label>Chi phí đặt 1 đơn hàng S (USD)</label><input id="e_s" type="number" value="150" oninput="calcEOQ()"></div>
+          <div class="field"><label>Chi phí lưu kho H (USD/đv/năm)</label><input id="e_h" type="number" value="4" oninput="calcEOQ()"></div>
+          <div class="field"><label>Thời gian giao hàng Lead Time (ngày)</label><input id="e_lt" type="number" value="10" oninput="calcEOQ()"></div>
+          <div class="field"><label>Độ lệch chuẩn nhu cầu/ngày (σ)</label><input id="e_sd" type="number" value="8" oninput="calcEOQ()"></div>
+          <div class="field"><label>Mức độ dịch vụ (Service Level)</label>
+            <select id="e_z" onchange="calcEOQ()">
+              <option value="1.28">90% (Z = 1,28)</option>
+              <option value="1.65" selected>95% (Z = 1,65 — Chuẩn)</option>
+              <option value="2.33">99% (Z = 2,33 — Rất cao)</option>
+            </select>
+          </div>
+          <div class="field"><label>Tỷ lệ lỗi dự kiến của NCC (%)</label><input id="e_err" type="number" step="0.5" value="3" oninput="calcEOQ()"></div>
+          <div class="field"><label>Số ngày làm việc / năm</label><input id="e_days" type="number" value="300" oninput="calcEOQ()"></div>
+        </div>
+        <div class="note-box" id="eoq_note"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kết quả Tối ưu & Đồ thị Chi phí EOQ <span class="badge b-teal">Biểu đồ đường</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Lượng đặt tối ưu EOQ</div><div class="kpi-val" id="o_eoq">0</div><div class="kpi-sub" id="o_orders">0 đơn/năm</div></div>
+          <div class="kpi warn"><div class="kpi-lbl">Tồn an toàn (SS)</div><div class="kpi-val" id="o_ss">0</div><div class="kpi-sub">Z × σ × √LT</div></div>
+          <div class="kpi ok"><div class="kpi-lbl">Điểm đặt lại (ROP)</div><div class="kpi-val" id="o_rop">0</div><div class="kpi-sub">d × LT + SS</div></div>
+          <div class="kpi"><div class="kpi-lbl">Đặt thực tế bù lỗi</div><div class="kpi-val" id="o_qadj">0</div><div class="kpi-sub">ceil[EOQ/(1−lỗi)]</div></div>
+        </div>
+        <div class="chart-box"><canvas id="chartEOQ"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULE 4: CHECKLIST CHỨNG TỪ XNK ==================== -->
+  <div id="tab-doc" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          Checklist Rà Soát Bộ Chứng Từ XNK (Zero-Discrepancy)
+          <div>
+            <button class="btn btn-outline" onclick="resetChecklist()">Reset lô mới</button>
+          </div>
+        </div>
+        <div id="checklistArea"></div>
+      </div>
+
+      <div class="card" style="position:sticky;top:74px">
+        <div class="card-title">Mức độ hoàn thiện bộ chứng từ <span class="badge b-green" id="doc_status">Đang rà soát</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Tiến độ rà soát</div><div class="kpi-val" id="doc_pct">0%</div><div class="kpi-sub" id="doc_cnt">0 / 20 mục</div></div>
+          <div class="kpi warn"><div class="kpi-lbl">Mục còn thiếu</div><div class="kpi-val" id="doc_left">20</div><div class="kpi-sub">Cần kiểm tra trước khi gửi</div></div>
+        </div>
+        <div class="chart-box" style="height:240px"><canvas id="chartDoc"></canvas></div>
+        <div class="note-box">
+          <strong>Nguyên tắc vàng thực tế:</strong> 70% lỗi sai biệt L/C (Discrepancy) đến từ lệch tên/địa chỉ, sai số lượng/trọng lượng giữa <em>Invoice – Packing List – B/L</em>, hoặc nộp chứng từ trễ hạn 21 ngày sau ngày giao hàng (UCP 600).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULE 5: SUPPLIER SCORECARD RADAR ==================== -->
+  <div id="tab-ncc" class="panel">
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-title">Bảng Chấm Điểm Nhà Cung Cấp (Thang 1–10) <span class="badge b-blue">Đa tiêu chí</span></div>
+        <table class="clean-tbl">
+          <thead>
+            <tr><th>Tiêu chí đánh giá</th><th>Trọng số (%)</th><th>NCC A</th><th>NCC B</th><th>NCC C</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Giá & TCO về kho</strong></td><td><input id="w0" type="number" value="30" oninput="calcNCC()"></td><td><input id="a0" type="number" min="1" max="10" value="9" oninput="calcNCC()"></td><td><input id="b0" type="number" min="1" max="10" value="7" oninput="calcNCC()"></td><td><input id="c0" type="number" min="1" max="10" value="8" oninput="calcNCC()"></td></tr>
+            <tr><td><strong>2. Chất lượng (Ít lỗi)</strong></td><td><input id="w1" type="number" value="25" oninput="calcNCC()"></td><td><input id="a1" type="number" min="1" max="10" value="6" oninput="calcNCC()"></td><td><input id="b1" type="number" min="1" max="10" value="9" oninput="calcNCC()"></td><td><input id="c1" type="number" min="1" max="10" value="8" oninput="calcNCC()"></td></tr>
+            <tr><td><strong>3. Tiến độ (OTIF)</strong></td><td><input id="w2" type="number" value="25" oninput="calcNCC()"></td><td><input id="a2" type="number" min="1" max="10" value="5" oninput="calcNCC()"></td><td><input id="b2" type="number" min="1" max="10" value="9" oninput="calcNCC()"></td><td><input id="c2" type="number" min="1" max="10" value="8" oninput="calcNCC()"></td></tr>
+            <tr><td><strong>4. Năng lực & Linh hoạt</strong></td><td><input id="w3" type="number" value="10" oninput="calcNCC()"></td><td><input id="a3" type="number" min="1" max="10" value="8" oninput="calcNCC()"></td><td><input id="b3" type="number" min="1" max="10" value="7" oninput="calcNCC()"></td><td><input id="c3" type="number" min="1" max="10" value="8" oninput="calcNCC()"></td></tr>
+            <tr><td><strong>5. Điều khoản thanh toán</strong></td><td><input id="w4" type="number" value="10" oninput="calcNCC()"></td><td><input id="a4" type="number" min="1" max="10" value="7" oninput="calcNCC()"></td><td><input id="b4" type="number" min="1" max="10" value="8" oninput="calcNCC()"></td><td><input id="c4" type="number" min="1" max="10" value="6" oninput="calcNCC()"></td></tr>
+          </tbody>
+        </table>
+        <div class="kpi-row" style="margin-top:14px">
+          <div class="kpi" id="k_a"><div class="kpi-lbl">Điểm NCC A</div><div class="kpi-val" id="sc_a">0</div></div>
+          <div class="kpi" id="k_b"><div class="kpi-lbl">Điểm NCC B</div><div class="kpi-val" id="sc_b">0</div></div>
+          <div class="kpi" id="k_c"><div class="kpi-lbl">Điểm NCC C</div><div class="kpi-val" id="sc_c">0</div></div>
+        </div>
+        <div class="note-box" id="ncc_winner"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Biểu đồ Radar So Sánh Năng Lực Nhà Cung Cấp <span class="badge b-teal">Trực quan</span></div>
+        <div class="chart-box" style="height:350px"><canvas id="chartNCC"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const fmt = (n, d=2) => Number(n).toLocaleString('vi-VN', { maximumFractionDigits: d });
+let charts = {};
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'cbm') calcCBM();
+  if (id === 'tco') calcTCO();
+  if (id === 'eoq') calcEOQ();
+  if (id === 'doc') updateDocChart();
+  if (id === 'ncc') calcNCC();
+}
+
+// ==================== 1. CBM & CONTAINER ====================
+const CONTS = {
+  '20DC': { name: "20' DC", vol: 28, wt: 21700 },
+  '40DC': { name: "40' DC", vol: 58, wt: 26500 },
+  '40HC': { name: "40' HC", vol: 68, wt: 26500 }
+};
+function calcCBM() {
+  const l = +cbm_l.value||0, w = +cbm_w.value||0, h = +cbm_h.value||0;
+  const wt = +cbm_wt.value||0, qty = +cbm_qty.value||0;
+  const c = CONTS[cbm_cont.value];
+  const cbm1 = (l * w * h) / 1e6;
+  const totalCBM = cbm1 * qty;
+  const totalGW = wt * qty;
+  const cwAir = Math.max(totalGW, totalCBM * 167);
+
+  out_cbm.textContent = fmt(totalCBM, 2) + " m³";
+  out_cbm1.textContent = fmt(cbm1, 4) + " m³/kiện";
+  out_gw.textContent = fmt(totalGW, 0) + " kg";
+  out_ton.textContent = fmt(totalGW/1000, 2) + " tấn";
+  out_cw.textContent = fmt(cwAir, 0) + " kg";
+
+  let rec = "Hàng lẻ (LCL)", recSub = "Dưới 15 CBM nên đi LCL";
+  if (totalCBM > 68 || totalGW > 26500) { rec = Math.ceil(Math.max(totalCBM/68, totalGW/26500)) + " × 40'HC"; recSub = "Vượt sức chứa 1 cont 40'HC"; }
+  else if (totalCBM > 58) { rec = "1 × 40' HC"; recSub = "Tối ưu thể tích cao"; }
+  else if (totalCBM > 28 || totalGW > 21700) { rec = "1 × 40' DC"; recSub = "Vừa 1 cont 40 feet"; }
+  else if (totalCBM >= 15) { rec = "1 × 20' DC"; recSub = "Nên thuê nguyên cont 20'"; }
+  out_rec.textContent = rec; out_rec_sub.textContent = recSub;
+
+  const pVol = (totalCBM / c.vol) * 100, pWt = (totalGW / c.wt) * 100;
+  pct_vol.textContent = fmt(pVol, 1) + `% (${fmt(totalCBM,1)} / ${c.vol} m³)`;
+  pct_wt.textContent = fmt(pWt, 1) + `% (${fmt(totalGW,0)} / ${fmt(c.wt,0)} kg)`;
+  bar_vol.style.width = Math.min(100, pVol) + "%";
+  bar_vol.style.background = pVol > 100 ? "var(--red)" : "var(--blue)";
+  bar_wt.style.width = Math.min(100, pWt) + "%";
+  bar_wt.style.background = pWt > 100 ? "var(--red)" : "var(--teal)";
+
+  const typeCargo = pWt > pVol ? "Hàng NẶNG (Weight-bound — cần chú ý giới hạn tải trọng cầu đường)" : "Hàng CỒNG KỀNH (Volume-bound — ưu tiên 40'HC để tận dụng chiều cao)";
+  cbm_advice.innerHTML = `<strong>Phân loại lô hàng:</strong> ${typeCargo}.<br>Nếu vận tải hàng không, hãng bay tính cước theo <strong>${fmt(cwAir,0)} kg</strong> (${cwAir > totalGW ? 'trọng lượng thể tích > trọng lượng thực' : 'trọng lượng thực'}).`;
+
+  if (charts.cbm) charts.cbm.destroy();
+  charts.cbm = new Chart(document.getElementById('chartCBM'), {
+    type: 'bar',
+    data: {
+      labels: ["20' DC (28 m³)", "40' DC (58 m³)", "40' HC (68 m³)"],
+      datasets: [{ label: '% Lấp đầy thể tích', data: [(totalCBM/28)*100, (totalCBM/58)*100, (totalCBM/68)*100], backgroundColor: ['#3b82f6','#0d9488','#7c3aed'], borderRadius: 8 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: '% Thể tích' } } } }
+  });
+}
+
+// ==================== 2. FOB -> CIF -> TCO ====================
+function calcTCO() {
+  const fob = +tco_fob.value||0, f = +tco_f.value||0, r = (+tco_r.value||0)/100, cov = +tco_cov.value||1.1;
+  const dutyR = (+tco_duty.value||0)/100, vatR = (+tco_vat.value||0)/100;
+  const loc = +tco_loc.value||0, dom = +tco_dom.value||0, qty = Math.max(1, +tco_qty.value||1), fx = +tco_fx.value||25500;
+  const k = cov * r;
+  const I = k < 1 ? (k * (fob + f)) / (1 - k) : 0;
+  const cif = fob + f + I;
+  const duty = cif * dutyR;
+  const vat = (cif + duty) * vatR;
+  const totalTax = duty + vat;
+  const tco = cif + totalTax + loc + dom;
+
+  o_ins.textContent = "$" + fmt(I, 2);
+  o_cif.textContent = "$" + fmt(cif, 2);
+  o_tax.textContent = "$" + fmt(totalTax, 2);
+  o_tax_sub.textContent = `NK: $${fmt(duty,0)} | VAT: $${fmt(vat,0)}`;
+  o_tco.textContent = "$" + fmt(tco, 2);
+  o_unit.textContent = `$${fmt(tco/qty, 2)} / đơn vị`;
+  tco_vnd.innerHTML = `<strong>Tổng giá vốn về kho quy đổi VND:</strong> ${fmt(tco * fx, 0)} VND &nbsp;|&nbsp; <strong>Giá vốn/đơn vị:</strong> ${fmt((tco/qty)*fx, 0)} VND.<br><em>Phương trình bảo hiểm:</em> I = ${r} × ${cov} × (${fmt(fob+f,0)} + I) → I = <strong>${fmt(I,2)} USD</strong>.`;
+
+  if (charts.tco) charts.tco.destroy();
+  charts.tco = new Chart(document.getElementById('chartTCO'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Giá hàng FOB', 'Cước biển (F) & BH (I)', 'Thuế NK & VAT', 'Local & Nội địa'],
+      datasets: [{ data: [fob, f + I, totalTax, loc + dom], backgroundColor: ['#1d4ed8','#0d9488','#f59e0b','#ef4444'], borderWidth: 2 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+  });
+}
+
+// ==================== 3. EOQ & ROP ====================
+function calcEOQ() {
+  const D = Math.max(1, +e_d.value||1), S = +e_s.value||0, H = Math.max(0.01, +e_h.value||1);
+  const lt = +e_lt.value||0, sd = +e_sd.value||0, z = +e_z.value||1.65, err = (+e_err.value||0)/100, days = Math.max(1, +e_days.value||300);
+  const eoq = Math.round(Math.sqrt((2 * D * S) / H));
+  const orders = D / Math.max(1, eoq);
+  const dDay = D / days;
+  const ss = Math.ceil(z * sd * Math.sqrt(lt));
+  const rop = Math.ceil(dDay * lt + ss);
+  const qAdj = err < 1 ? Math.ceil(eoq / (1 - err)) : eoq;
+
+  o_eoq.textContent = fmt(eoq, 0);
+  o_orders.textContent = fmt(orders, 1) + " đơn/năm";
+  o_ss.textContent = fmt(ss, 0);
+  o_rop.textContent = fmt(rop, 0);
+  o_qadj.textContent = fmt(qAdj, 0);
+  eoq_note.innerHTML = `<strong>Khuyến nghị vận hành:</strong> Khi tồn kho khả dụng giảm xuống mức <strong>${fmt(rop,0)} đơn vị</strong>, phát hành PO ngay với cỡ lô <strong>${fmt(qAdj,0)} đơn vị</strong> (đã bù ${fmt(err*100,1)}% tỷ lệ lỗi để nhận đủ ~${fmt(eoq,0)} đơn vị đạt chuẩn).`;
+
+  const qs = [0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 1.8].map(m => Math.max(10, Math.round(eoq * m)));
+  const ordCost = qs.map(q => (D / q) * S);
+  const holdCost = qs.map(q => (q / 2) * H);
+  const totCost = qs.map((_, i) => ordCost[i] + holdCost[i]);
+
+  if (charts.eoq) charts.eoq.destroy();
+  charts.eoq = new Chart(document.getElementById('chartEOQ'), {
+    type: 'line',
+    data: {
+      labels: qs.map(q => q + " đv"),
+      datasets: [
+        { label: 'Tổng chi phí (TC)', data: totCost, borderColor: '#0f2942', borderWidth: 3, tension: 0.3 },
+        { label: 'Chi phí đặt hàng', data: ordCost, borderColor: '#2563eb', borderDash: [5,5], tension: 0.3 },
+        { label: 'Chi phí lưu kho', data: holdCost, borderColor: '#0d9488', borderDash: [5,5], tension: 0.3 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'USD / năm' } } } }
+  });
+}
+
+// ==================== 4. CHECKLIST CHỨNG TỪ XNK ====================
+const DOC_GROUPS = [
+  { name: "1. Commercial Invoice (Hóa đơn thương mại)", items: [
+    "Khớp 100% tên, địa chỉ Người bán / Người mua với Hợp đồng & L/C",
+    "Số lượng, đơn giá, tổng trị giá (bằng số & chữ) và đồng tiền thanh toán chính xác",
+    "Ghi đúng điều kiện Incoterms 2020 + tên cảng (VD: CIF Cat Lai, Incoterms 2020)",
+    "Mô tả hàng hóa & mã HS khớp với Hợp đồng / L/C"
+  ]},
+  { name: "2. Packing List (Phiếu đóng gói)", items: [
+    "Tổng số kiện/thùng, Net Weight, Gross Weight và CBM cộng lại chính xác",
+    "Shipping Marks (ký mã hiệu) khớp với thực tế đóng gói và B/L",
+    "Không mâu thuẫn số lượng/trọng lượng với Commercial Invoice"
+  ]},
+  { name: "3. Bill of Lading (Vận đơn đường biển)", items: [
+    "Đúng loại B/L yêu cầu (Original B/L đủ bộ 3/3 hay Surrendered / Telex Release)",
+    "Ghi đúng Shipper, Consignee (hoặc 'To order of Bank' nếu dùng L/C) và Notify Party",
+    "Có ghi chú 'Clean On Board' và ngày lên tàu ≤ Hạn giao muộn nhất (Latest Shipment Date)",
+    "Thể hiện đúng cước: 'Freight Prepaid' (CIF/CFR) hoặc 'Freight Collect' (FOB)",
+    "Số Container, số Seal, Gross Weight & CBM khớp 100% Packing List"
+  ]},
+  { name: "4. Certificate of Origin (C/O Form D, E, AK, EUR.1...)", items: [
+    "Đúng mẫu Form C/O hưởng ưu đãi thuế FTA tương ứng",
+    "Mã HS 6 số (hoặc 8 số), tiêu chí xuất xứ (WO, RVC, CTC) khai chính xác",
+    "Trị giá FOB (nếu yêu cầu), số & ngày Invoice khớp Commercial Invoice",
+    "Có đầy đủ chữ ký, con dấu hợp lệ của cơ quan cấp & kiểm tra mã QR/tra cứu điện tử"
+  ]},
+  { name: "5. Bảo hiểm & Thời hạn xuất trình (UCP 600)", items: [
+    "Chứng từ bảo hiểm ghi đúng mức ≥ 110% CIF, đúng điều kiện (ICC(C)/ICC(A)) & đồng tiền",
+    "Ngày phát hành chứng từ bảo hiểm ≤ Ngày giao hàng lên tàu (On board date)",
+    "Nộp bộ chứng từ ngân hàng trong hạn 21 ngày sau ngày giao hàng (và trước ngày hết hạn L/C)",
+    "Đã lưu bản scan đầy đủ toàn bộ chứng từ & đối chiếu tờ khai Hải quan trước khi truyền"
+  ]}
+];
+
+let docState = JSON.parse(localStorage.getItem('log_doc_chk_v1') || '{}');
+function renderChecklist() {
+  let idx = 0, html = "";
+  DOC_GROUPS.forEach(g => {
+    html += `<div class="chk-group"><h4>${g.name}</h4>`;
+    g.items.forEach(txt => {
+      const id = "chk_" + idx++;
+      const checked = !!docState[id];
+      html += `<label class="chk-item ${checked ? 'done' : ''}">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDoc('${id}')">
+        <span>${txt}</span>
+      </label>`;
+    });
+    html += `</div>`;
+  });
+  checklistArea.innerHTML = html;
+  updateDocChart();
+}
+function toggleDoc(id) {
+  docState[id] = !docState[id];
+  localStorage.setItem('log_doc_chk_v1', JSON.stringify(docState));
+  renderChecklist();
+}
+function resetChecklist() {
+  docState = {};
+  localStorage.setItem('log_doc_chk_v1', '{}');
+  renderChecklist();
+}
+function updateDocChart() {
+  const total = DOC_GROUPS.reduce((s, g) => s + g.items.length, 0);
+  const done = Object.values(docState).filter(Boolean).length;
+  const left = total - done;
+  const pct = Math.round((done / total) * 100);
+  doc_pct.textContent = pct + "%";
+  doc_cnt.textContent = `${done} / ${total} mục`;
+  doc_left.textContent = left;
+  doc_status.textContent = pct === 100 ? "Sẵn sàng xuất trình!" : "Đang rà soát";
+  if (charts.doc) charts.doc.destroy();
+  charts.doc = new Chart(document.getElementById('chartDoc'), {
+    type: 'doughnut',
+    data: { labels: ['Đã kiểm tra xong', 'Còn thiếu'], datasets: [{ data: [done, left], backgroundColor: ['#16a34a', '#e2e8f0'], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '68%' }
+  });
+}
+
+// ==================== 5. SUPPLIER SCORECARD RADAR ====================
+function calcNCC() {
+  const ws = [0,1,2,3,4].map(i => +document.getElementById('w'+i).value||0);
+  const wSum = ws.reduce((a,b)=>a+b, 0) || 1;
+  const A = [0,1,2,3,4].map(i => +document.getElementById('a'+i).value||0);
+  const B = [0,1,2,3,4].map(i => +document.getElementById('b'+i).value||0);
+  const C = [0,1,2,3,4].map(i => +document.getElementById('c'+i).value||0);
+  const score = arr => arr.reduce((s, v, i) => s + v * (ws[i]/wSum), 0);
+  const sA = score(A), sB = score(B), sC = score(C);
+  sc_a.textContent = fmt(sA, 2); sc_b.textContent = fmt(sB, 2); sc_c.textContent = fmt(sC, 2);
+  const maxS = Math.max(sA, sB, sC);
+  k_a.className = 'kpi ' + (sA === maxS ? 'ok' : '');
+  k_b.className = 'kpi ' + (sB === maxS ? 'ok' : '');
+  k_c.className = 'kpi ' + (sC === maxS ? 'ok' : '');
+  const win = sA === maxS ? 'NCC A' : sB === maxS ? 'NCC B' : 'NCC C';
+  ncc_winner.innerHTML = `<strong>Tổng trọng số hiện tại: ${wSum}%</strong> ${wSum !== 100 ? '(nên điều chỉnh về đúng 100%)' : '(Chuẩn)'}.<br><strong>Đề xuất lựa chọn: ${win}</strong> với điểm tổng hợp cao nhất (<strong>${fmt(maxS,2)} / 10</strong>).`;
+
+  if (charts.ncc) charts.ncc.destroy();
+  charts.ncc = new Chart(document.getElementById('chartNCC'), {
+    type: 'radar',
+    data: {
+      labels: ['Giá & TCO', 'Chất lượng', 'Tiến độ (OTIF)', 'Năng lực', 'Thanh toán'],
+      datasets: [
+        { label: 'NCC A', data: A, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.14)', borderWidth: 2 },
+        { label: 'NCC B', data: B, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.14)', borderWidth: 2 },
+        { label: 'NCC C', data: C, borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.14)', borderWidth: 2 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 10, ticks: { stepSize: 2 } } } }
+  });
+}
+
+// Init
+calcCBM();
+renderChecklist();
+</script>
+</body>
+</html>
