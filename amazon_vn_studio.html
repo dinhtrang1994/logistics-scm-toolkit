@@ -68,6 +68,14 @@
     .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
   }
 
+
+  .kw-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin: 3px; background: #fee2e2; color: #991b1b; }
+  .kw-chip.used { background: #dcfce7; color: #166534; text-decoration: line-through; }
+  textarea.amz-ta { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 0.9rem; resize: vertical; }
+  textarea.amz-ta:focus { outline: none; border-color: var(--amz-orange); }
+  .cnt-bar { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: right; margin-top: 2px; }
+  .cnt-bar.over { color: var(--red); }
+
 </style>
 </head>
 <body>
@@ -92,6 +100,8 @@
     <button class="nav-btn" onclick="switchTab('siv', this)">2. Checklist Hồ sơ & Quy trình Mở Tài Khoản VN (SIV)</button>
     <button class="nav-btn" onclick="switchTab('nsi', this)">3. Bộ kiểm tra Ưu đãi Nhà bán hàng mới (NSI & FBA)</button>
     <button class="nav-btn" onclick="switchTab('global', this)" style="border-color:#ff9900">4. Mở rộng Toàn cầu (BIL • ACCS • VAT • Đa thị trường)</button>
+    <button class="nav-btn" onclick="switchTab('h10_seo', this)" style="border-color:#3b82f6">5. Listing SEO & Lọc Từ Khóa (Helium 10 Style)</button>
+    <button class="nav-btn" onclick="switchTab('h10_ppc', this)" style="border-color:#3b82f6">6. Tối ưu Amazon PPC (ACoS • TACoS • Max Bid)</button>
   </div>
 </div>
 
@@ -234,6 +244,82 @@
     </div>
   </div>
 
+
+  <!-- ==================== TOOL 5: HELIUM 10 STYLE — FRANKENSTEIN & LISTING BUILDER ==================== -->
+  <div id="tab-h10_seo" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">1. Bộ Lọc Từ Khóa Thô (Frankenstein Lite) <span class="badge b-blue">Helium 10 Style</span></div>
+        <div class="field">
+          <label>Dán danh sách từ khóa thô (mỗi dòng hoặc cách nhau bằng dấu phẩy):</label>
+          <textarea id="kw_raw" class="amz-ta" rows="4" oninput="processKW()">bamboo cutting board, wood cutting board, kitchen chopping board, bamboo cutting board with juice groove, eco friendly wood board, organic bamboo tray</textarea>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <button class="btn" onclick="processKW()">Lọc trùng & Tách từ gốc</button>
+          <button class="btn" onclick="copyBackend()">Copy Backend Search Terms (≤ 250 bytes)</button>
+        </div>
+        <div class="note-box" style="margin-top:0">
+          <strong>Từ khóa gốc đã lọc sạch (Xanh = Đã chèn vào Listing • Đỏ = Còn thiếu):</strong>
+          <div id="kw_chips" style="margin-top:6px"></div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>Backend Search Terms tự động gom gọn (Giới hạn Amazon: ≤ 250 bytes):</label>
+          <textarea id="kw_backend" class="amz-ta" rows="2" oninput="updateSEO()"></textarea>
+          <div class="cnt-bar" id="cnt_bytes">0 / 250 bytes</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Soạn & Chấm Điểm Listing SEO (Listing Builder Lite) <span class="badge b-green" id="seo_score_badge">SEO: 0/100</span></div>
+        <div class="field">
+          <label>Product Title (Khuyên dùng 150–200 ký tự):</label>
+          <textarea id="lst_title" class="amz-ta" rows="2" oninput="updateSEO()">Organic Bamboo Cutting Board with Juice Groove — Extra Large Wood Kitchen Chopping Board & Serving Tray</textarea>
+          <div class="cnt-bar" id="cnt_title">0 / 200 ký tự</div>
+        </div>
+        <div class="field">
+          <label>5 Bullet Points (Mỗi ý 1 dòng, khuyên dùng 150–250 ký tự/dòng):</label>
+          <textarea id="lst_bullets" class="amz-ta" rows="5" oninput="updateSEO()">ECO-FRIENDLY MATERIAL: Crafted from 100% sustainable organic bamboo, gentle on knives and durable for daily kitchen use.
+DEEP JUICE GROOVE: Built-in perimeter groove catches meat and fruit juices to keep countertops clean.
+MULTI-PURPOSE WOOD BOARD: Ideal as a chopping board, charcuterie platter, or serving tray.</textarea>
+          <div class="cnt-bar" id="cnt_bullets">0 dòng • 0 ký tự</div>
+        </div>
+        <div class="kpi-row" style="margin-top:10px">
+          <div class="kpi ok"><div class="kpi-lbl">Tỷ lệ phủ từ khóa</div><div class="kpi-val" id="o_kw_cov">0%</div><div class="kpi-sub" id="o_kw_sub">0 / 0 từ gốc</div></div>
+          <div class="kpi hl"><div class="kpi-lbl">Điểm SEO Listing</div><div class="kpi-val" id="o_seo_score">0 / 100</div><div class="kpi-sub" id="o_seo_tip">-</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOOL 6: HELIUM 10 STYLE — ADTOMIC PPC OPTIMIZER ==================== -->
+  <div id="tab-h10_ppc" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Thông số Chiến dịch Quảng cáo Amazon PPC <span class="badge b-blue">Adtomic Style</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Giá bán sản phẩm (USD)</label><input id="ppc_price" type="number" step="0.5" value="29.99" oninput="calcPPC()"></div>
+          <div class="field"><label>Biên lợi nhuận TRƯỚC Ads (%)</label><input id="ppc_pre" type="number" step="1" value="32" oninput="calcPPC()"></div>
+          <div class="field"><label>Tỷ lệ chuyển đổi Listing — CVR (%)</label><input id="ppc_cvr" type="number" step="0.5" value="12" oninput="calcPPC()"></div>
+          <div class="field"><label>Giá thầu thực tế hiện tại — CPC (USD/click)</label><input id="ppc_cpc" type="number" step="0.05" value="0.95" oninput="calcPPC()"></div>
+          <div class="field"><label>Doanh thu từ Quảng cáo — PPC Sales (USD)</label><input id="ppc_adsales" type="number" value="4000" oninput="calcPPC()"></div>
+          <div class="field"><label>Doanh thu Tự nhiên — Organic Sales (USD)</label><input id="ppc_orgsales" type="number" value="6000" oninput="calcPPC()"></div>
+        </div>
+        <div class="note-box" id="ppc_advice"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Chỉ số PPC Sống Còn (ACoS • TACoS • ROAS • Max Bid) <span class="badge b-amz">Tự động</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">CPC Hòa Vốn (Max Bid)</div><div class="kpi-val" id="o_maxbid">$0</div><div class="kpi-sub">Giá × Margin × CVR</div></div>
+          <div class="kpi" id="k_acos"><div class="kpi-lbl">ACoS Ước tính</div><div class="kpi-val" id="o_acos">0%</div><div class="kpi-sub" id="o_bacos_s">Hòa vốn: 0%</div></div>
+          <div class="kpi ok"><div class="kpi-lbl">TACoS (Tổng sàn)</div><div class="kpi-val" id="o_tacos">0%</div><div class="kpi-sub">Ad Spend / Tổng Sales</div></div>
+          <div class="kpi"><div class="kpi-lbl">ROAS</div><div class="kpi-val" id="o_roas">0x</div><div class="kpi-sub">100 / ACoS</div></div>
+        </div>
+        <div class="chart-box"><canvas id="chartPPC"></canvas></div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -249,6 +335,8 @@ function switchTab(id, btn) {
   if (id === 'siv') updateSIVChart();
   if (id === 'nsi') calcNSI();
   if (id === 'global') calcGlobal();
+  if (id === 'h10_seo') processKW();
+  if (id === 'h10_ppc') calcPPC();
 }
 
 // ==================== TOOL 1: AMZ FEES ====================
