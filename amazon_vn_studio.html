@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Amazon VN Seller Pro Studio — Chuẩn sell.amazon.vn</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <style>
   :root {
     --amz-dark: #131921; --amz-navy: #232f3e; --amz-orange: #ff9900; --amz-amber: #d97706;
@@ -77,6 +80,24 @@
   .cnt-bar { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: right; margin-top: 2px; }
   .cnt-bar.over { color: var(--red); }
 
+
+  .doc-drop {
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+    border: 1.8px dashed #3b82f6; border-radius: 12px; padding: 11px 15px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+  }
+  .doc-drop-left { font-size: 0.86rem; color: #1e3a8a; }
+  .doc-drop-left strong { display: block; font-size: 0.9rem; color: #0f2942; }
+  .doc-drop-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-upload {
+    background: #1d4ed8; color: #fff; border: none; border-radius: 8px;
+    padding: 7px 13px; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-upload:hover { background: #1e40af; }
+  .doc-status-msg { width: 100%; font-size: 0.82rem; font-weight: 600; color: #15803d; display: none; margin-top: 2px; }
+  .doc-status-msg.show { display: block; }
+
 </style>
 </head>
 <body>
@@ -113,6 +134,17 @@
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Tham số Biểu phí & Lưu kho FBA <span class="badge b-amz">sell.amazon.vn</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo giá sản phẩm / P&L Amazon)</strong>
+          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự lọc Giá bán, Sản lượng, COGS, Phí FBA, Referral %</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_amz_fee" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'amz_fee')" />
+          <button class="btn-upload" onclick="document.getElementById('up_amz_fee').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_amz_fee"></div>
+      </div>
         <div class="form-grid">
           <div class="field"><label>Ngành hàng (Referral Fee chuẩn)</label>
             <select id="amz_cat" onchange="syncCatFee()">
@@ -251,6 +283,17 @@
     <div class="grid-2">
       <div class="card">
         <div class="card-title">1. Bộ Lọc Từ Khóa Thô (Frankenstein Lite) <span class="badge b-blue">Helium 10 Style</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (File từ khóa CSV / Excel / TXT)</strong>
+          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự nạp toàn bộ từ khóa từ file Helium 10 / Excel vào bộ lọc</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_h10_seo" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'h10_seo')" />
+          <button class="btn-upload" onclick="document.getElementById('up_h10_seo').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_h10_seo"></div>
+      </div>
         <div class="field">
           <label>Dán danh sách từ khóa thô (mỗi dòng hoặc cách nhau bằng dấu phẩy):</label>
           <textarea id="kw_raw" class="amz-ta" rows="4" oninput="processKW()">bamboo cutting board, wood cutting board, kitchen chopping board, bamboo cutting board with juice groove, eco friendly wood board, organic bamboo tray</textarea>
@@ -297,6 +340,17 @@ MULTI-PURPOSE WOOD BOARD: Ideal as a chopping board, charcuterie platter, or ser
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Thông số Chiến dịch Quảng cáo Amazon PPC <span class="badge b-blue">Adtomic Style</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo cáo Search Term / PPC Report)</strong>
+          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự lọc Giá bán, CVR %, CPC, PPC Sales & Organic Sales</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_h10_ppc" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'h10_ppc')" />
+          <button class="btn-upload" onclick="document.getElementById('up_h10_ppc').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_h10_ppc"></div>
+      </div>
         <div class="form-grid">
           <div class="field"><label>Giá bán sản phẩm (USD)</label><input id="ppc_price" type="number" step="0.5" value="29.99" oninput="calcPPC()"></div>
           <div class="field"><label>Biên lợi nhuận TRƯỚC Ads (%)</label><input id="ppc_pre" type="number" step="1" value="32" oninput="calcPPC()"></div>

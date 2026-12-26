@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Logistics & SCM Pro Toolkit — Bộ Công Cụ Thực Chiến</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <style>
   :root {
     --navy: #0f2942; --navy2: #163a5f; --blue: #2563eb; --teal: #0d9488;
@@ -105,6 +108,24 @@
     .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
   }
 
+
+  .doc-drop {
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+    border: 1.8px dashed #3b82f6; border-radius: 12px; padding: 11px 15px;
+    margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+  }
+  .doc-drop-left { font-size: 0.86rem; color: #1e3a8a; }
+  .doc-drop-left strong { display: block; font-size: 0.9rem; color: #0f2942; }
+  .doc-drop-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-upload {
+    background: #1d4ed8; color: #fff; border: none; border-radius: 8px;
+    padding: 7px 13px; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-upload:hover { background: #1e40af; }
+  .doc-status-msg { width: 100%; font-size: 0.82rem; font-weight: 600; color: #15803d; display: none; margin-top: 2px; }
+  .doc-status-msg.show { display: block; }
+
 </style>
 </head>
 <body>
@@ -144,6 +165,17 @@
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Thông số kiện hàng (Carton / Pallet) <span class="badge b-blue">Vận tải biển & Air</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Packing List / Bảng quy cách)</strong>
+          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự lọc D×R×C (cm), trọng lượng (kg), số thùng</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_cbm" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'cbm')" />
+          <button class="btn-upload" onclick="document.getElementById('up_cbm').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_cbm"></div>
+      </div>
         <div class="form-grid">
           <div class="field"><label>Chiều Dài (cm)</label><input id="cbm_l" type="number" value="60" oninput="calcCBM()"></div>
           <div class="field"><label>Chiều Rộng (cm)</label><input id="cbm_w" type="number" value="40" oninput="calcCBM()"></div>
