@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Amazon VN Seller Pro Studio — Chuẩn sell.amazon.vn</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --amz-dark: #131921; --amz-navy: #232f3e; --amz-orange: #ff9900; --amz-amber: #d97706;
+    --blue: #1d4ed8; --teal: #0f766e; --green: #16a34a; --red: #dc2626;
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: linear-gradient(135deg, #131921 0%, #232f3e 100%); color: #fff; padding: 18px 24px; border-bottom: 4px solid var(--amz-orange); }
+  .hdr { max-width: 1260px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.4rem; }
+  header h1 span { color: var(--amz-orange); }
+  header p { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; }
+  .pill { background: rgba(255,153,0,0.18); border: 1px solid rgba(255,153,0,0.5); color: #fde68a; padding: 6px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+  .pill:hover { background: rgba(255,153,0,0.3); }
+
+  .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+  .nav { max-width: 1260px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; }
+  .nav-btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted); padding: 9px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .nav-btn.active { background: var(--amz-navy); color: #fff; border-color: var(--amz-navy); }
+
+  .container { max-width: 1260px; margin: 22px auto; padding: 0 18px 56px; }
+  .panel { display: none; } .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: start; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--card); border-radius: 15px; border: 1px solid var(--border); padding: 20px 22px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); margin-bottom: 18px; }
+  .card-title { font-size: 1.06rem; font-weight: 800; color: var(--amz-navy); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .b-amz { background: #fef3c7; color: #b45309; } .b-green { background: #dcfce7; color: var(--green); } .b-blue { background: #dbeafe; color: var(--blue); }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--amz-navy); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.92rem; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+  .kpi.hl { background: #fffbeb; border-color: #fcd34d; }
+  .kpi.ok { background: #f0fdf4; border-color: #86efac; }
+  .kpi-lbl { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .kpi-val { font-size: 1.28rem; font-weight: 800; color: var(--amz-navy); margin-top: 2px; }
+  .kpi-sub { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+
+  .chart-box { position: relative; height: 270px; width: 100%; margin-top: 8px; }
+  .note-box { background: #f8fafc; border-left: 4px solid var(--amz-orange); padding: 11px 14px; border-radius: 0 10px 10px 0; font-size: 0.88rem; margin-top: 12px; }
+
+  .chk-group { margin-bottom: 14px; }
+  .chk-group h4 { font-size: 0.92rem; color: var(--amz-navy); margin-bottom: 6px; background: #fef3c7; padding: 6px 12px; border-radius: 8px; }
+  .chk-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; border-bottom: 1px dashed #e2e8f0; font-size: 0.89rem; cursor: pointer; }
+  .chk-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--green); }
+  .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+  .btn { border: none; border-radius: 8px; padding: 7px 13px; font-size: 0.84rem; font-weight: 700; cursor: pointer; background: #fff; border: 1.5px solid #cbd5e1; color: var(--amz-navy); }
+  .btn:hover { border-color: var(--amz-orange); }
+
+  .nsi-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; background: #fff; }
+  .nsi-card.unlocked { border-color: #22c55e; background: #f0fdf4; }
+  @media (max-width: 900px) { .grid-2, .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div>
+      <h1>Amazon VN <span>Seller Pro Studio</span></h1>
+      <p>Xây dựng trực tiếp từ điều khoản, biểu phí, quy trình SIV & ưu đãi NSI trên <strong>sell.amazon.vn</strong></p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="pill" href="https://sell.amazon.vn/" target="_blank">Nguồn: sell.amazon.vn ↗</a>
+      <a class="pill" href="index.html">← Về 8 Công cụ Logistics</a>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('fee', this)">1. Biểu phí & So sánh Gói Cá nhân vs Chuyên nghiệp</button>
+    <button class="nav-btn" onclick="switchTab('siv', this)">2. Checklist Hồ sơ & Quy trình Mở Tài Khoản VN (SIV)</button>
+    <button class="nav-btn" onclick="switchTab('nsi', this)">3. Bộ kiểm tra Ưu đãi Nhà bán hàng mới (NSI & FBA)</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ==================== TOOL 1: BIỂU PHÍ & P&L CHUẨN SELL.AMAZON.VN ==================== -->
+  <div id="tab-fee" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Tham số Biểu phí & Lưu kho FBA <span class="badge b-amz">sell.amazon.vn</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Ngành hàng (Referral Fee chuẩn)</label>
+            <select id="amz_cat" onchange="syncCatFee()">
+              <option value="15" selected>Gia dụng / Làm đẹp / Thời trang (15%)</option>
+              <option value="8">Điện tử tiêu dùng / Máy tính (8%)</option>
+              <option value="12">Phụ kiện công nghiệp / Công cụ (12%)</option>
+              <option value="17">May mặc cao cấp / Phụ kiện (17%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Phí giới thiệu Referral Fee (%)</label><input id="amz_ref" type="number" step="0.5" value="15" oninput="calcAMZ()"></div>
+          <div class="field"><label>Giá bán lẻ trên Amazon (USD)</label><input id="amz_price" type="number" step="0.5" value="32" oninput="calcAMZ()"></div>
+          <div class="field"><label>Sản lượng bán dự kiến / tháng (đơn)</label><input id="amz_qty" type="number" value="120" oninput="calcAMZ()"></div>
+          <div class="field"><label>Giá vốn + Ship QT từ VN sang kho Mỹ (USD/đv)</label><input id="amz_cogs" type="number" step="0.1" value="9.5" oninput="calcAMZ()"></div>
+          <div class="field"><label>Phí FBA Fulfillment ước tính (USD/đv)</label><input id="amz_fba" type="number" step="0.1" value="4.8" oninput="calcAMZ()"></div>
+          <div class="field"><label>Kích thước 1 sản phẩm đóng gói (cm: D×R×C)</label><input id="amz_dim" type="text" value="25x18x10" oninput="calcAMZ()"></div>
+          <div class="field"><label>Mùa lưu kho FBA (Phí lưu kho/ft³)</label>
+            <select id="amz_season" onchange="calcAMZ()">
+              <option value="0.78" selected>Tháng 1 – Tháng 9 (Mùa thường: ~$0,78/ft³)</option>
+              <option value="2.40">Tháng 10 – Tháng 12 (Mùa cao điểm: ~$2,40/ft³)</option>
+            </select>
+          </div>
+          <div class="field"><label>Phí Inbound Placement / Hoàn hàng (USD/đv)</label><input id="amz_extra" type="number" step="0.1" value="0.6" oninput="calcAMZ()"></div>
+          <div class="field"><label>Áp dụng Ưu đãi NSI (Brand Registry + FBA Mới)?</label>
+            <select id="amz_nsi" onchange="calcAMZ()">
+              <option value="1" selected>CÓ — Giảm ~10% Referral Fee & Miễn lưu kho mới</option>
+              <option value="0">KHÔNG — Tính theo biểu phí chuẩn không ưu đãi</option>
+            </select>
+          </div>
+        </div>
+        <div class="note-box" id="amz_plan_rec"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">So sánh Gói Tài khoản & Dự toán Lợi nhuận Tháng <span class="badge b-green">Tự động</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Gói khuyên dùng</div><div class="kpi-val" id="o_plan">-</div><div class="kpi-sub" id="o_plan_sub">Điểm hòa vốn: 41 đơn</div></div>
+          <div class="kpi"><div class="kpi-lbl">Phí giới thiệu/đơn</div><div class="kpi-val" id="o_ref">$0</div><div class="kpi-sub">Tối thiểu $0,30/đơn</div></div>
+          <div class="kpi"><div class="kpi-lbl">Lưu kho FBA/tháng</div><div class="kpi-val" id="o_stor">$0</div><div class="kpi-sub" id="o_cft">0 ft³</div></div>
+          <div class="kpi ok"><div class="kpi-lbl">Lãi ròng / tháng</div><div class="kpi-val" id="o_mnet">$0</div><div class="kpi-sub" id="o_nsi_save"></div></div>
+        </div>
+        <div class="chart-box"><canvas id="chartAMZ"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOOL 2: CHECKLIST HỒ SƠ & QUY TRÌNH SIV ==================== -->
+  <div id="tab-siv" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          Checklist Hồ Sơ & 5 Bước Mở Tài Khoản Amazon Việt Nam (SIV)
+          <button class="btn" onclick="resetSIV()">Reset</button>
+        </div>
+        <div id="sivArea"></div>
+      </div>
+
+      <div class="card" style="position:sticky;top:74px">
+        <div class="card-title">Độ sẵn sàng vượt qua SIV (Không bị Suspend) <span class="badge b-green" id="siv_badge">Đang chuẩn bị</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Mức độ hoàn thiện</div><div class="kpi-val" id="siv_pct">0%</div><div class="kpi-sub" id="siv_cnt">0 / 12 mục</div></div>
+          <div class="kpi"><div class="kpi-lbl">Còn thiếu</div><div class="kpi-val" id="siv_left">12</div><div class="kpi-sub">mục cần hoàn tất</div></div>
+        </div>
+        <div class="chart-box" style="height:230px"><canvas id="chartSIV"></canvas></div>
+        <div class="note-box">
+          <strong>Lỗi chí mạng nhà bán hàng VN hay mắc:</strong> Điền tên công ty / địa chỉ có dấu hoặc lệch 1 ký tự so với Giấy ĐKKD & Sao kê ngân hàng, hoặc dùng sao kê quá 180 ngày / không có ít nhất 2 giao dịch gần nhất!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOOL 3: KIỂM TRA ƯU ĐÃI NSI ==================== -->
+  <div id="tab-nsi" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Chọn điều kiện gian hàng của bạn <span class="badge b-blue">New Seller Incentives</span></div>
+        <label class="chk-item"><input type="checkbox" id="n_pro" checked onchange="calcNSI()"><span>Đang sử dụng <strong>Kế hoạch bán hàng Chuyên nghiệp (Professional Plan — $39,99/tháng)</strong></span></label>
+        <label class="chk-item"><input type="checkbox" id="n_fba" checked onchange="calcNSI()"><span>Đăng ký gửi <strong>ASIN mới lần đầu tiên vào kho FBA (FBA New Selection)</strong></span></label>
+        <label class="chk-item"><input type="checkbox" id="n_brand" checked onchange="calcNSI()"><span>Hoàn tất đăng ký <strong>Amazon Brand Registry trong vòng 6 tháng</strong> từ lúc bán sản phẩm đầu tiên</span></label>
+        <label class="chk-item"><input type="checkbox" id="n_agl" onchange="calcNSI()"><span>Sử dụng dịch vụ vận chuyển xuyên biên giới <strong>Amazon Global Logistics (AGL)</strong> hoặc đối tác vận chuyển</span></label>
+        <div class="note-box">
+          Theo <strong>sell.amazon.vn</strong>, hệ thống Amazon sẽ <strong>tự động ghi danh NSI</strong> khi tài khoản Professional của bạn thỏa điều kiện đăng tải Buyable ASIN đầu tiên — kiểm tra chi tiết hạn mức trong <em>Seller Central → Seller Benefits</em>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Các quyền lợi & tín dụng bạn mở khóa được <span class="badge b-green" id="nsi_cnt">0 quyền lợi</span></div>
+        <div id="nsiResults"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const fmt = (n, d=2) => Number(n).toLocaleString('vi-VN', { maximumFractionDigits: d });
+let charts = {};
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'fee') calcAMZ();
+  if (id === 'siv') updateSIVChart();
+  if (id === 'nsi') calcNSI();
+}
+
+// ==================== TOOL 1: AMZ FEES ====================
+function syncCatFee() { amz_ref.value = amz_cat.value; calcAMZ(); }
+function calcAMZ() {
+  const price = Math.max(0.01, +amz_price.value||0);
+  const qty = Math.max(1, +amz_qty.value||1);
+  const refPct = (+amz_ref.value||0)/100;
+  const cogs = +amz_cogs.value||0, fba = +amz_fba.value||0, extra = +amz_extra.value||0;
+  const storRate = +amz_season.value||0.78;
+  const useNSI = amz_nsi.value === "1";
+
+  // Parse dimensions cm -> cubic feet (1 ft3 = 28316.85 cm3)
+  const parts = (amz_dim.value||"20x15x10").toLowerCase().split('x').map(Number);
+  const volCm3 = (parts[0]||20) * (parts[1]||15) * (parts[2]||10);
+  const cft1 = volCm3 / 28316.85;
+  const totalCft = cft1 * qty;
+
+  // Referral fee (min $0.30)
+  const refBase = Math.max(0.30, price * refPct);
+  const refActual = useNSI ? refBase * 0.90 : refBase; // ~10% NSI Brand Bonus discount
+  const storCostMonth = useNSI ? 0 : totalCft * storRate;
+
+  // Individual vs Professional plan fee
+  const indivFee = qty * 0.99;
+  const proFee = 39.99;
+  const bestPlan = qty >= 41 ? "Chuyên nghiệp" : "Cá nhân";
+  const planFee = qty >= 41 ? proFee : indivFee;
+
+  const revenue = price * qty;
+  const totalCosts = qty * (cogs + fba + extra + refActual) + storCostMonth + planFee;
+  const netMonth = revenue - totalCosts;
+  const nsiSaved = useNSI ? (qty * (refBase - refActual) + totalCft * storRate) : 0;
+
+  o_plan.textContent = bestPlan;
+  o_plan_sub.textContent = `Cá nhân: $${fmt(indivFee,2)} vs Pro: $39,99`;
+  o_ref.textContent = "$" + fmt(refActual, 2);
+  o_stor.textContent = "$" + fmt(storCostMonth, 2);
+  o_cft.textContent = `${fmt(totalCft, 1)} ft³ (${useNSI ? 'Miễn NSI' : '$' + storRate + '/ft³'})`;
+  o_mnet.textContent = (netMonth >= 0 ? "$" : "-$") + fmt(Math.abs(netMonth), 0);
+  o_nsi_save.textContent = useNSI ? `NSI tiết kiệm ~$${fmt(nsiSaved,0)}/tháng` : "Chưa bật ưu đãi NSI";
+
+  amz_plan_rec.innerHTML = qty >= 41
+    ? `<strong>Khuyên chọn Gói Chuyên nghiệp ($39,99/tháng):</strong> Vì bạn bán <strong>${qty} đơn/tháng (≥ 41 đơn)</strong>, tiết kiệm được <strong>$${fmt(indivFee - proFee, 2)}/tháng</strong> so với gói Cá nhân, đồng thời mở khóa PPC Ads & ưu đãi NSI!`
+    : `<strong>Gói Cá nhân ($0,99/đơn) đang rẻ hơn:</strong> Do bán dưới 41 đơn/tháng ($${fmt(indivFee,2)} < $39,99). Tuy nhiên, nếu muốn chạy quảng cáo PPC hoặc hưởng ưu đãi <strong>New Seller Incentives (NSI)</strong>, bạn vẫn nên nâng lên gói Chuyên nghiệp.`;
+
+  if (charts.amz) charts.amz.destroy();
+  charts.amz = new Chart(document.getElementById('chartAMZ'), {
+    type: 'bar',
+    data: {
+      labels: ['Doanh thu', 'COGS + Ship VN→US', 'Phí FBA & Phụ phí', 'Phí giới thiệu', 'Lưu kho + Gói TK', 'Lãi ròng tháng'],
+      datasets: [{
+        label: 'USD / tháng',
+        data: [revenue, qty*cogs, qty*(fba+extra), qty*refActual, storCostMonth + planFee, Math.max(0, netMonth)],
+        backgroundColor: ['#232f3e','#3b82f6','#0d9488','#f59e0b','#8b5cf6','#16a34a'],
+        borderRadius: 7
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+}
+
+// ==================== TOOL 2: SIV CHECKLIST ====================
+const SIV_GROUPS = [
+  { name: "1. Hồ sơ pháp lý & định danh (Chuẩn sell.amazon.vn)", items: [
+    "Hộ chiếu (Passport) còn hiệu lực & đã ký tên (ưu tiên) hoặc CCCD chụp rõ 2 mặt",
+    "Giấy phép Đăng ký Kinh doanh (ĐKKD) bản scan màu rõ nét (nếu đăng ký doanh nghiệp)",
+    "Sao kê ngân hàng/thẻ tín dụng phát hành trong ≤ 180 ngày (tốt nhất ≤ 30 ngày)",
+    "Sao kê hiển thị rõ tên & địa chỉ trùng khớp 100% và có ít nhất 2 giao dịch gần nhất"
+  ]},
+  { name: "2. Phương thức thanh toán & nhận tiền toàn cầu", items: [
+    "Thẻ tín dụng quốc tế (Visa / MasterCard) đã mở thanh toán online & đủ hạn mức trả $39,99",
+    "Tài khoản nhận tiền quốc tế hợp lệ (Payoneer, PingPong, LianLian Global hoặc Bank Mỹ)"
+  ]},
+  { name: "3. Quy trình 5 bước đăng ký trên Seller Central", items: [
+    "Tạo tài khoản bằng email chính chủ, xác thực OTP & bật Xác thực 2 bước (2FA App)",
+    "Điền tên doanh nghiệp, địa chỉ bằng tiếng Việt KHÔNG DẤU / tiếng Anh khớp từng ký tự với ĐKKD & Sao kê",
+    "Tải lên bộ hồ sơ SIV (ảnh màu nguyên vẹn 4 góc, không cắt xén, không chỉnh sửa Photoshop)",
+    "Hoàn tất bước Xác thực khuôn mặt (Face Verification) trực tiếp qua camera rõ sáng",
+    "Liên kết thẻ thanh toán phí duy trì (Charge Method) & tài khoản nhận tiền (Deposit Method)",
+    "Theo dõi email/Seller Central để nhập mã bưu thiếp Postcard OTP hoặc hẹn Video Call (nếu yêu cầu)"
+  ]}
+];
+
+let sivState = JSON.parse(localStorage.getItem('amz_siv_v1') || '{}');
+function renderSIV() {
+  let idx = 0, html = "";
+  SIV_GROUPS.forEach(g => {
+    html += `<div class="chk-group"><h4>${g.name}</h4>`;
+    g.items.forEach(txt => {
+      const id = "siv_" + idx++;
+      const chk = !!sivState[id];
+      html += `<label class="chk-item ${chk ? 'done' : ''}"><input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleSIV('${id}')"><span>${txt}</span></label>`;
+    });
+    html += `</div>`;
+  });
+  sivArea.innerHTML = html;
+  updateSIVChart();
+}
+function toggleSIV(id) { sivState[id] = !sivState[id]; localStorage.setItem('amz_siv_v1', JSON.stringify(sivState)); renderSIV(); }
+function resetSIV() { sivState = {}; localStorage.setItem('amz_siv_v1', '{}'); renderSIV(); }
+function updateSIVChart() {
+  const total = SIV_GROUPS.reduce((s, g) => s + g.items.length, 0);
+  const done = Object.values(sivState).filter(Boolean).length;
+  const pct = Math.round((done / total) * 100);
+  siv_pct.textContent = pct + "%"; siv_cnt.textContent = `${done} / ${total} mục`; siv_left.textContent = total - done;
+  siv_badge.textContent = pct === 100 ? "Sẵn sàng nộp SIV!" : "Đang chuẩn bị";
+  if (charts.siv) charts.siv.destroy();
+  charts.siv = new Chart(document.getElementById('chartSIV'), {
+    type: 'doughnut',
+    data: { labels: ['Đã đạt chuẩn', 'Còn thiếu'], datasets: [{ data: [done, total - done], backgroundColor: ['#ff9900', '#e2e8f0'], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '68%' }
+  });
+}
+
+// ==================== TOOL 3: NSI BENEFITS ====================
+function calcNSI() {
+  const pro = n_pro.checked, fba = n_fba.checked, brand = n_brand.checked, agl = n_agl.checked;
+  const items = [
+    { ok: pro && brand, title: "Tiền thưởng Thương hiệu mới (New Brand Bonus)", desc: "Hoàn/chiết khấu lên tới 10% phí giới thiệu (Referral Fee) cho các mốc doanh số đầu tiên của sản phẩm có thương hiệu." },
+    { ok: pro && fba, title: "Ưu đãi sản phẩm FBA mới (FBA New Selection)", desc: "Miễn phí lưu kho hàng tháng giai đoạn đầu, miễn phí xử lý hàng trả lại & thanh lý, miễn phụ phí dung lượng cho ASIN FBA mới." },
+    { ok: pro && agl, title: "Tín dụng vận chuyển xuyên biên giới (AGL / Partnered Carrier)", desc: "Hỗ trợ tín dụng cước vận chuyển khi đưa hàng từ Việt Nam vào hệ thống Fulfillment Center của Amazon." },
+    { ok: pro, title: "Tín dụng Quảng cáo (Sponsored Products), Vine & Coupons", desc: "Tặng tín dụng chạy quảng cáo tăng hiển thị, hỗ trợ đăng ký Amazon Vine lấy đánh giá đầu đời & tạo mã giảm giá." }
+  ];
+  const unlocked = items.filter(i => i.ok).length;
+  nsi_cnt.textContent = `${unlocked} / ${items.length} quyền lợi mở khóa`;
+  nsiResults.innerHTML = items.map(i => `
+    <div class="nsi-card ${i.ok ? 'unlocked' : ''}">
+      <div style="font-weight:800;color:${i.ok ? 'var(--green)' : 'var(--muted)'};margin-bottom:4px">${i.ok ? '✓ ĐỦ ĐIỀU KIỆN: ' : '○ CHƯA MỞ KHÓA: '}${i.title}</div>
+      <div style="font-size:0.88rem;color:var(--text)">${i.desc}</div>
+    </div>`).join('');
+}
+
+calcAMZ(); renderSIV(); calcNSI();
+</script>
+</body>
+</html>
