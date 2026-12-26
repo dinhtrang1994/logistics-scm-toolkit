@@ -105,7 +105,7 @@
   <div class="hdr">
     <div>
       <h1>Logistics & SCM Pro Toolkit</h1>
-      <p>Bộ 5 Công Cụ Web Thực Chiến cho Học Tập & Công Việc Xuất Nhập Khẩu — Chuỗi Cung Ứng</p>
+      <p>Bộ 8 Công Cụ Web Thực Chiến: Logistics • Chuỗi Cung Ứng • TMĐT Xuyên Biên Giới (Cross-Border)</p>
     </div>
     <div class="hdr-badges">
       <span class="hdr-pill">Miễn phí • Chạy trực tiếp</span>
@@ -121,6 +121,9 @@
     <button class="nav-btn" onclick="switchTab('eoq', this)">3. Tối ưu Tồn kho (EOQ • ROP • Q)</button>
     <button class="nav-btn" onclick="switchTab('doc', this)">4. Checklist Bộ Chứng Từ XNK</button>
     <button class="nav-btn" onclick="switchTab('ncc', this)">5. Chấm điểm Nhà Cung Cấp (Radar)</button>
+    <button class="nav-btn" onclick="switchTab('cb_profit', this)" style="border-color:#c4b5fd">6. Lợi nhuận TMĐT Xuyên Biên Giới</button>
+    <button class="nav-btn" onclick="switchTab('cb_restock', this)" style="border-color:#c4b5fd">7. Kế hoạch Restock FBA / 3PL</button>
+    <button class="nav-btn" onclick="switchTab('cb_chk', this)" style="border-color:#c4b5fd">8. Checklist Xuất Hàng FBA / DDP</button>
   </div>
 </div>
 
@@ -303,6 +306,102 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODULE 6: CROSS-BORDER PROFIT & ACoS ==================== -->
+  <div id="tab-cb_profit" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Cấu trúc Chi phí Đơn hàng Cross-Border <span class="badge" style="background:#ede9fe;color:#6d28d9">Amazon FBA • TikTok Shop US</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Kênh bán hàng (Preset nhanh)</label>
+            <select id="cb_chan" onchange="applyCBPreset()">
+              <option value="amz" selected>Amazon FBA US (Phí sàn 15%)</option>
+              <option value="tts">TikTok Shop US (Phí sàn 6%)</option>
+              <option value="shp">Shopee Global / SEA (Phí sàn 10%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Giá bán lẻ Retail Price (USD)</label><input id="cb_price" type="number" step="0.5" value="29.99" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Giá vốn sản xuất COGS (USD/đv)</label><input id="cb_cogs" type="number" step="0.1" value="6.5" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Ship QT + Thuế NK về kho FBA/3PL (USD/đv)</label><input id="cb_ship" type="number" step="0.1" value="2.8" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Phí sàn / Referral Fee (%)</label><input id="cb_ref" type="number" step="0.5" value="15" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Phí Fulfillment FBA / 3PL (USD/đv)</label><input id="cb_fba" type="number" step="0.1" value="4.75" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Chi phí Quảng cáo Ads / TACoS (% giá bán)</label><input id="cb_ads" type="number" step="0.5" value="12" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Tỷ lệ hoàn hàng / Hư hỏng (%)</label><input id="cb_ret" type="number" step="0.5" value="3" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Sản lượng bán dự kiến / tháng (đơn)</label><input id="cb_vol" type="number" value="500" oninput="calcCBProfit()"></div>
+          <div class="field"><label>Tỷ giá quy đổi (VND/USD)</label><input id="cb_fx" type="number" value="25500" oninput="calcCBProfit()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Phân tích Lợi nhuận & Điểm Hòa Vốn Ads <span class="badge b-green">Real-time</span></div>
+        <div class="kpi-row">
+          <div class="kpi ok" id="k_cb_net"><div class="kpi-lbl">Lãi ròng / đơn</div><div class="kpi-val" id="o_cb_net">$0</div><div class="kpi-sub" id="o_cb_margin">Margin: 0%</div></div>
+          <div class="kpi hl"><div class="kpi-lbl">ROI trên vốn hàng</div><div class="kpi-val" id="o_cb_roi">0%</div><div class="kpi-sub">Lãi / (COGS + Ship)</div></div>
+          <div class="kpi warn"><div class="kpi-lbl">Break-even ACoS</div><div class="kpi-val" id="o_cb_bacos">0%</div><div class="kpi-sub">Trần Ads tối đa trước khi lỗ</div></div>
+          <div class="kpi"><div class="kpi-lbl">Lãi ròng / tháng</div><div class="kpi-val" id="o_cb_mnet">$0</div><div class="kpi-sub" id="o_cb_mvnd">0 VND</div></div>
+        </div>
+        <div class="chart-box"><canvas id="chartCBProfit"></canvas></div>
+        <div class="note-box" id="cb_profit_note"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULE 7: CROSS-BORDER RESTOCK & CASHFLOW ==================== -->
+  <div id="tab-cb_restock" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Lập Kế Hoạch Nhập Hàng Kho Ngoại (FBA / 3PL) <span class="badge b-teal">Chống đứt hàng</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Tốc độ bán dự kiến (đơn / ngày)</label><input id="rs_vel" type="number" value="25" oninput="calcRestock()"></div>
+          <div class="field"><label>Tồn kho hiện có tại FBA / 3PL (đv)</label><input id="rs_inv" type="number" value="900" oninput="calcRestock()"></div>
+          <div class="field"><label>Hàng đang đi trên đường (đv)</label><input id="rs_tr" type="number" value="400" oninput="calcRestock()"></div>
+          <div class="field"><label>Thời gian sản xuất (ngày)</label><input id="rs_mfg" type="number" value="15" oninput="calcRestock()"></div>
+          <div class="field"><label>Ship QT + Thông quan + Nhập FBA (ngày)</label><input id="rs_ship" type="number" value="28" oninput="calcRestock()"></div>
+          <div class="field"><label>Số ngày tồn an toàn mong muốn (ngày)</label><input id="rs_buf" type="number" value="14" oninput="calcRestock()"></div>
+          <div class="field"><label>Chu kỳ bán cho lô đặt mới (ngày)</label><input id="rs_cyc" type="number" value="60" oninput="calcRestock()"></div>
+          <div class="field"><label>Vốn hàng + Ship QT / đơn vị (USD)</label><input id="rs_cost" type="number" step="0.1" value="9.3" oninput="calcRestock()"></div>
+        </div>
+        <div class="note-box" id="rs_advice"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dự báo Đứt hàng (Burn-down 60 ngày) & Vốn Lưu Động <span class="badge b-blue">Biểu đồ dự báo</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Tổng Lead Time</div><div class="kpi-val" id="o_rs_lt">0 ngày</div><div class="kpi-sub">SX + Ship + FBA</div></div>
+          <div class="kpi" id="k_rs_dos"><div class="kpi-lbl">Tồn kho trụ được</div><div class="kpi-val" id="o_rs_dos">0 ngày</div><div class="kpi-sub" id="o_rs_status">-</div></div>
+          <div class="kpi ok"><div class="kpi-lbl">Lượng cần đặt mới</div><div class="kpi-val" id="o_rs_qty">0 đv</div><div class="kpi-sub">Cho chu kỳ + tồn đệm</div></div>
+          <div class="kpi warn"><div class="kpi-lbl">Vốn cần chuẩn bị</div><div class="kpi-val" id="o_rs_cap">$0</div><div class="kpi-sub" id="o_rs_vnd">0 VND</div></div>
+        </div>
+        <div class="chart-box"><canvas id="chartRestock"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULE 8: CHECKLIST CROSS-BORDER FBA / DDP ==================== -->
+  <div id="tab-cb_chk" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          Checklist Xuất Hàng TMĐT Xuyên Biên Giới (FBA / TikTok US / DDP)
+          <button class="btn btn-outline" onclick="resetCBChecklist()">Reset lô mới</button>
+        </div>
+        <div id="cbChecklistArea"></div>
+      </div>
+
+      <div class="card" style="position:sticky;top:74px">
+        <div class="card-title">Mức độ sẵn sàng xuất lô Cross-Border <span class="badge b-green" id="cb_doc_status">Đang kiểm tra</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Hoàn thành</div><div class="kpi-val" id="cb_doc_pct">0%</div><div class="kpi-sub" id="cb_doc_cnt">0 / 16 mục</div></div>
+          <div class="kpi warn"><div class="kpi-lbl">Mục còn lại</div><div class="kpi-val" id="cb_doc_left">16</div><div class="kpi-sub">Cần chốt trước khi gửi hàng</div></div>
+        </div>
+        <div class="chart-box" style="height:240px"><canvas id="chartCBDoc"></canvas></div>
+        <div class="note-box">
+          <strong>Kinh nghiệm thực chiến Amazon/TikTok US:</strong> Chỉ cần thiếu nhãn <em>"Made in Vietnam"</em>, thùng nặng quá <strong>22,7 kg (50 lbs)</strong> hoặc dán sai mã <strong>FNSKU</strong> là kho FBA từ chối nhận hoặc phạt phí dán nhãn lại rất cao!
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -319,6 +418,9 @@ function switchTab(id, btn) {
   if (id === 'eoq') calcEOQ();
   if (id === 'doc') updateDocChart();
   if (id === 'ncc') calcNCC();
+  if (id === 'cb_profit') calcCBProfit();
+  if (id === 'cb_restock') calcRestock();
+  if (id === 'cb_chk') updateCBDocChart();
 }
 
 // ==================== 1. CBM & CONTAINER ====================
