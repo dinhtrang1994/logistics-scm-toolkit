@@ -389,6 +389,17 @@ async function handleSmartUpload(inputEl, mode) {
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Nhập dữ liệu Báo giá & Thuế nhập khẩu <span class="badge b-blue">Incoterms 2020</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Commercial Invoice / Báo giá NCC)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc FOB, Cước biển, Bảo hiểm %, Thuế NK/VAT, Local</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_tco" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'tco')" />
+          <button class="btn-upload" onclick="document.getElementById('up_tco').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_tco"></div>
+      </div>
         <div class="form-grid">
           <div class="field"><label>Giá trị FOB (USD)</label><input id="tco_fob" type="number" value="92000" oninput="calcTCO()"></div>
           <div class="field"><label>Cước vận tải quốc tế F (USD)</label><input id="tco_f" type="number" value="5200" oninput="calcTCO()"></div>
@@ -427,6 +438,17 @@ async function handleSmartUpload(inputEl, mode) {
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Tham số Quản trị Tồn kho <span class="badge b-blue">EOQ • ROP • Bù lỗi</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo cáo Tồn kho / Đề bài)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Nhu cầu năm, Phí đặt, Lưu kho, Lead time, Lỗi %</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_eoq" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'eoq')" />
+          <button class="btn-upload" onclick="document.getElementById('up_eoq').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_eoq"></div>
+      </div>
         <div class="form-grid">
           <div class="field"><label>Nhu cầu hàng năm D (đơn vị/năm)</label><input id="e_d" type="number" value="12000" oninput="calcEOQ()"></div>
           <div class="field"><label>Chi phí đặt 1 đơn hàng S (USD)</label><input id="e_s" type="number" value="150" oninput="calcEOQ()"></div>
@@ -524,6 +546,17 @@ async function handleSmartUpload(inputEl, mode) {
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Cấu trúc Chi phí Đơn hàng Cross-Border <span class="badge" style="background:#ede9fe;color:#6d28d9">Amazon FBA • TikTok Shop US</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Bảng giá vốn / Báo giá FBA)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Giá bán, COGS, Ship QT, FBA Fee, Phí sàn %</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_cb_profit" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'cb_profit')" />
+          <button class="btn-upload" onclick="document.getElementById('up_cb_profit').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_cb_profit"></div>
+      </div>
         <div class="form-grid">
           <div class="field"><label>Kênh bán hàng (Preset nhanh)</label>
             <select id="cb_chan" onchange="applyCBPreset()">
@@ -563,6 +596,17 @@ async function handleSmartUpload(inputEl, mode) {
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Lập Kế Hoạch Nhập Hàng Kho Ngoại (FBA / 3PL) <span class="badge b-teal">Chống đứt hàng</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo cáo Tồn kho FBA / Sales)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Tốc độ bán, Tồn kho, Hàng đang về, Lead time</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_cb_restock" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'cb_restock')" />
+          <button class="btn-upload" onclick="document.getElementById('up_cb_restock').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_cb_restock"></div>
+      </div>
         <div class="form-grid">
           <div class="field"><label>Tốc độ bán dự kiến (đơn / ngày)</label><input id="rs_vel" type="number" value="25" oninput="calcRestock()"></div>
           <div class="field"><label>Tồn kho hiện có tại FBA / 3PL (đv)</label><input id="rs_inv" type="number" value="900" oninput="calcRestock()"></div>
