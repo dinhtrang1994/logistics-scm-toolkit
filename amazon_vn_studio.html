@@ -4,10 +4,180 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Amazon VN Seller Pro Studio — Chuẩn sell.amazon.vn</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+// ==================== SMART DOCUMENT AUTO-FILL ENGINE (PDF / EXCEL / WORD / CSV / TXT) ====================
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+}
+
+async function extractTextFromFile(file, onProgress) {
+  const name = file.name.toLowerCase();
+  if (/\.(png|jpe?g|webp|bmp)$/.test(name) || (file.type && file.type.startsWith('image/'))) {
+    if (!window.Tesseract) throw new Error('Chưa tải xong thư viện OCR Tesseract.js');
+    const res = await Tesseract.recognize(file, 'eng+vie', {
+      logger: m => {
+        if (m.status === 'recognizing text' && onProgress) {
+          onProgress(`Đang quét chữ từ ảnh (OCR): ${Math.round((m.progress || 0) * 100)}%...`);
+        }
+      }
+    });
+    return res.data.text || '';
+  }
+  if (name.endsWith('.txt') || name.endsWith('.csv')) {
+    return await file.text();
+  }
+  if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    let out = '';
+    wb.SheetNames.forEach(sn => {
+      out += '\n' + XLSX.utils.sheet_to_csv(wb.Sheets[sn]);
+    });
+    return out;
+  }
+  if (name.endsWith('.docx')) {
+    const buf = await file.arrayBuffer();
+    const res = await mammoth.extractRawText({ arrayBuffer: buf });
+    return res.value || '';
+  }
+  if (name.endsWith('.pdf')) {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let out = '';
+    for (let i = 1; i <= Math.min(pdf.numPages, 15); i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      out += '\n' + tc.items.map(it => it.str).join(' ');
+    }
+    return out;
+  }
+  return await file.text();
+}
+
+function findNum(text, patterns) {
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (m && m[1]) {
+      let raw = m[1].trim();
+      // Normalize VN/US number formats: 92.000 or 92,000 -> 92000; 0,4 -> 0.4
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(raw)) raw = raw.replace(/\./g, '').replace(',', '.');
+      else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw)) raw = raw.replace(/,/g, '');
+      else raw = raw.replace(',', '.');
+      const v = parseFloat(raw);
+      if (!isNaN(v)) return v;
+    }
+  }
+  return null;
+}
+
+function setIfFound(id, val, foundList, label) {
+  if (val !== null && document.getElementById(id)) {
+    document.getElementById(id).value = val;
+    foundList.push(`${label}: ${val}`);
+  }
+}
+
+async function handleSmartUpload(inputEl, mode) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const msgEl = document.getElementById('msg_' + mode);
+  msgEl.className = 'doc-status-msg show';
+  msgEl.style.color = '#1d4ed8';
+  msgEl.textContent = `Đang đọc & phân tích file "${file.name}"...`;
+
+  try {
+    const text = await extractTextFromFile(file, msg => { msgEl.textContent = msg; });
+    const found = [];
+
+    if (mode === 'cbm') {
+      const dim = text.match(/(\d+(?:[.,]\d+)?)\s*[x×\*]\s*(\d+(?:[.,]\d+)?)\s*[x×\*]\s*(\d+(?:[.,]\d+)?)\s*(?:cm)?/i);
+      if (dim) {
+        setIfFound('cbm_l', parseFloat(dim[1].replace(',','.')), found, 'Dài');
+        setIfFound('cbm_w', parseFloat(dim[2].replace(',','.')), found, 'Rộng');
+        setIfFound('cbm_h', parseFloat(dim[3].replace(',','.')), found, 'Cao');
+      }
+      setIfFound('cbm_wt', findNum(text, [/(?:weight|trọng lượng|gross|gw|nặng)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*kg/i]), found, 'Trọng lượng');
+      setIfFound('cbm_qty', findNum(text, [/(?:qty|quantity|số lượng|cartons|thùng|kiện|pcs)[^\d]{0,18}(\d[\d.,]*)/i]), found, 'Số kiện');
+      calcCBM();
+    }
+    else if (mode === 'tco') {
+      setIfFound('tco_fob', findNum(text, [/fob[^\d]{0,25}(\d[\d.,]*)/i, /(?:giá trị hàng|invoice value|total value)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'FOB');
+      setIfFound('tco_f', findNum(text, [/(?:freight|cước biển|cước vận chuyển|ocean freight)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Cước F');
+      setIfFound('tco_r', findNum(text, [/(?:insurance|bảo hiểm)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*%/i]), found, 'Bảo hiểm %');
+      setIfFound('tco_duty', findNum(text, [/(?:import duty|thuế nhập khẩu|thuế nk|duty)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*%/i]), found, 'Thuế NK %');
+      setIfFound('tco_vat', findNum(text, [/(?:vat|gtgt)[^\d]{0,15}(\d+(?:[.,]\d+)?)\s*%/i]), found, 'VAT %');
+      setIfFound('tco_loc', findNum(text, [/(?:local charges|phí địa phương|thông quan)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Local');
+      setIfFound('tco_qty', findNum(text, [/(?:quantity|số lượng|qty)[^\d]{0,18}(\d[\d.,]*)/i]), found, 'Số lượng');
+      calcTCO();
+    }
+    else if (mode === 'eoq') {
+      setIfFound('e_d', findNum(text, [/(?:annual demand|nhu cầu năm|nhu cầu)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Nhu cầu D');
+      setIfFound('e_s', findNum(text, [/(?:ordering cost|chi phí đặt hàng)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Phí đặt S');
+      setIfFound('e_h', findNum(text, [/(?:holding cost|chi phí lưu kho)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Lưu kho H');
+      setIfFound('e_lt', findNum(text, [/(?:lead time|thời gian giao)[^\d]{0,20}(\d+)/i]), found, 'Lead Time');
+      setIfFound('e_err', findNum(text, [/(?:defect|tỷ lệ lỗi|phế phẩm)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*%/i]), found, 'Tỷ lệ lỗi %');
+      calcEOQ();
+    }
+    else if (mode === 'cb_profit') {
+      setIfFound('cb_price', findNum(text, [/(?:retail price|selling price|giá bán)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Giá bán');
+      setIfFound('cb_cogs', findNum(text, [/(?:cogs|giá vốn|exw|unit cost)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'COGS');
+      setIfFound('cb_ship', findNum(text, [/(?:shipping|freight|ship qt|vận chuyển)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Ship QT');
+      setIfFound('cb_fba', findNum(text, [/(?:fba fee|fulfillment)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Phí FBA');
+      setIfFound('cb_ref', findNum(text, [/(?:referral|phí sàn)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*%/i]), found, 'Phí sàn %');
+      calcCBProfit();
+    }
+    else if (mode === 'cb_restock') {
+      setIfFound('rs_vel', findNum(text, [/(?:velocity|tốc độ bán|units\/day|đơn\/ngày)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Tốc độ bán');
+      setIfFound('rs_inv', findNum(text, [/(?:inventory|tồn kho|fba stock|available)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Tồn kho');
+      setIfFound('rs_tr', findNum(text, [/(?:in-transit|đang về|inbound)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Đang về');
+      setIfFound('rs_mfg', findNum(text, [/(?:production|sản xuất|manufacturing)[^\d]{0,20}(\d+)/i]), found, 'Ngày SX');
+      setIfFound('rs_ship', findNum(text, [/(?:transit|ship|vận chuyển)[^\d]{0,20}(\d+)\s*(?:days|ngày)/i]), found, 'Ngày ship');
+      calcRestock();
+    }
+    else if (mode === 'amz_fee') {
+      setIfFound('amz_price', findNum(text, [/(?:price|giá bán)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Giá bán');
+      setIfFound('amz_qty', findNum(text, [/(?:qty|quantity|sản lượng|đơn\/tháng|units)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Sản lượng');
+      setIfFound('amz_cogs', findNum(text, [/(?:cogs|giá vốn|unit cost)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'COGS');
+      setIfFound('amz_fba', findNum(text, [/(?:fba|fulfillment)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'FBA Fee');
+      setIfFound('amz_ref', findNum(text, [/(?:referral|phí giới thiệu)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*%/i]), found, 'Referral %');
+      calcAMZ();
+    }
+    else if (mode === 'h10_seo') {
+      const cleaned = text.replace(/\r?\n/g, ', ').slice(0, 4000);
+      if (cleaned.trim()) {
+        document.getElementById('kw_raw').value = cleaned;
+        found.push(`Đã nạp ${cleaned.length} ký tự từ khóa thô`);
+        processKW();
+      }
+    }
+    else if (mode === 'h10_ppc') {
+      setIfFound('ppc_price', findNum(text, [/(?:price|giá bán)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Giá bán');
+      setIfFound('ppc_cvr', findNum(text, [/(?:cvr|conversion|chuyển đổi)[^\d]{0,20}(\d+(?:[.,]\d+)?)\s*%/i]), found, 'CVR %');
+      setIfFound('ppc_cpc', findNum(text, [/(?:cpc|cost per click|bid)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'CPC');
+      setIfFound('ppc_adsales', findNum(text, [/(?:ppc sales|ad sales|doanh thu quảng cáo)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'PPC Sales');
+      setIfFound('ppc_orgsales', findNum(text, [/(?:organic sales|doanh thu tự nhiên)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Organic Sales');
+      calcPPC();
+    }
+
+    if (found.length) {
+      msgEl.style.color = '#15803d';
+      msgEl.textContent = `✓ Đã tự động điền ${found.length} thông số từ "${file.name}": ` + found.join(' | ');
+    } else {
+      msgEl.style.color = '#b45309';
+      msgEl.textContent = `⚠ Đã đọc file "${file.name}" nhưng chưa nhận diện được nhãn số liệu chuẩn — bạn hãy kiểm tra lại định dạng hoặc nhập tay bổ sung.`;
+    }
+  } catch (err) {
+    msgEl.style.color = '#dc2626';
+    msgEl.textContent = `✗ Không đọc được file "${file.name}": ${err.message}`;
+  }
+  inputEl.value = '';
+}
+
+</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
   :root {
     --amz-dark: #131921; --amz-navy: #232f3e; --amz-orange: #ff9900; --amz-amber: #d97706;
@@ -137,10 +307,21 @@
       <div class="doc-drop">
         <div class="doc-drop-left">
           <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo giá sản phẩm / P&L Amazon)</strong>
-          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự lọc Giá bán, Sản lượng, COGS, Phí FBA, Referral %</span>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Giá bán, Sản lượng, COGS, Phí FBA, Referral %</span>
         </div>
         <div class="doc-drop-actions">
-          <input type="file" id="up_amz_fee" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'amz_fee')" />
+          <input type="file" id="up_amz_fee" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'amz_fee')" />
+          <button class="btn-upload" onclick="document.getElementById('up_amz_fee').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_amz_fee"></div>
+      </div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo giá sản phẩm / P&L Amazon)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Giá bán, Sản lượng, COGS, Phí FBA, Referral %</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_amz_fee" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'amz_fee')" />
           <button class="btn-upload" onclick="document.getElementById('up_amz_fee').click()">Tải file lên & Tự tính</button>
         </div>
         <div class="doc-status-msg" id="msg_amz_fee"></div>
@@ -286,10 +467,21 @@
       <div class="doc-drop">
         <div class="doc-drop-left">
           <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (File từ khóa CSV / Excel / TXT)</strong>
-          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự nạp toàn bộ từ khóa từ file Helium 10 / Excel vào bộ lọc</span>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự nạp toàn bộ từ khóa từ file Helium 10 / Excel vào bộ lọc</span>
         </div>
         <div class="doc-drop-actions">
-          <input type="file" id="up_h10_seo" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'h10_seo')" />
+          <input type="file" id="up_h10_seo" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'h10_seo')" />
+          <button class="btn-upload" onclick="document.getElementById('up_h10_seo').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_h10_seo"></div>
+      </div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (File từ khóa CSV / Excel / TXT)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự nạp toàn bộ từ khóa từ file Helium 10 / Excel vào bộ lọc</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_h10_seo" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'h10_seo')" />
           <button class="btn-upload" onclick="document.getElementById('up_h10_seo').click()">Tải file lên & Tự tính</button>
         </div>
         <div class="doc-status-msg" id="msg_h10_seo"></div>
@@ -343,10 +535,21 @@ MULTI-PURPOSE WOOD BOARD: Ideal as a chopping board, charcuterie platter, or ser
       <div class="doc-drop">
         <div class="doc-drop-left">
           <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo cáo Search Term / PPC Report)</strong>
-          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự lọc Giá bán, CVR %, CPC, PPC Sales & Organic Sales</span>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Giá bán, CVR %, CPC, PPC Sales & Organic Sales</span>
         </div>
         <div class="doc-drop-actions">
-          <input type="file" id="up_h10_ppc" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'h10_ppc')" />
+          <input type="file" id="up_h10_ppc" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'h10_ppc')" />
+          <button class="btn-upload" onclick="document.getElementById('up_h10_ppc').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_h10_ppc"></div>
+      </div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo cáo Search Term / PPC Report)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Giá bán, CVR %, CPC, PPC Sales & Organic Sales</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_h10_ppc" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'h10_ppc')" />
           <button class="btn-upload" onclick="document.getElementById('up_h10_ppc').click()">Tải file lên & Tự tính</button>
         </div>
         <div class="doc-status-msg" id="msg_h10_ppc"></div>
