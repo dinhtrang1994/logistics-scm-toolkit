@@ -134,6 +134,36 @@ async function handleSmartUpload(inputEl, mode) {
       setIfFound('rs_ship', findNum(text, [/(?:transit|ship|vận chuyển)[^\d]{0,20}(\d+)\s*(?:days|ngày)/i]), found, 'Ngày ship');
       calcRestock();
     }
+    else if (mode === 'ncc') {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      const keys = [
+        /(?:giá|tco|price|cost)/i,
+        /(?:chất lượng|quality|lỗi|defect)/i,
+        /(?:tiến độ|otif|delivery|giao hàng)/i,
+        /(?:năng lực|capacity|linh hoạt|flex)/i,
+        /(?:thanh toán|payment|credit)/i
+      ];
+      keys.forEach((re, i) => {
+        const line = lines.find(l => re.test(l));
+        if (line) {
+          const nums = (line.match(/\b\d+(?:[.,]\d+)?\b/g) || []).map(x => parseFloat(x.replace(',', '.')));
+          // If line has 4+ numbers: [weight, A, B, C] (skip leading row index 1..5 if present)
+          let vals = nums;
+          if (vals.length >= 5 && vals[0] === i + 1) vals = vals.slice(1);
+          if (vals.length >= 4) {
+            setIfFound('w'+i, vals[0], found, `W${i+1}`);
+            setIfFound('a'+i, Math.min(10, vals[1]), found, `A${i+1}`);
+            setIfFound('b'+i, Math.min(10, vals[2]), found, `B${i+1}`);
+            setIfFound('c'+i, Math.min(10, vals[3]), found, `C${i+1}`);
+          } else if (vals.length === 3) {
+            setIfFound('a'+i, Math.min(10, vals[0]), found, `A${i+1}`);
+            setIfFound('b'+i, Math.min(10, vals[1]), found, `B${i+1}`);
+            setIfFound('c'+i, Math.min(10, vals[2]), found, `C${i+1}`);
+          }
+        }
+      });
+      calcNCC();
+    }
     else if (mode === 'amz_fee') {
       setIfFound('amz_price', findNum(text, [/(?:price|giá bán)[^\d]{0,20}(\d+(?:[.,]\d+)?)/i]), found, 'Giá bán');
       setIfFound('amz_qty', findNum(text, [/(?:qty|quantity|sản lượng|đơn\/tháng|units)[^\d]{0,20}(\d[\d.,]*)/i]), found, 'Sản lượng');
@@ -513,6 +543,17 @@ async function handleSmartUpload(inputEl, mode) {
     <div class="grid-eq">
       <div class="card">
         <div class="card-title">Bảng Chấm Điểm Nhà Cung Cấp (Thang 1–10) <span class="badge b-blue">Đa tiêu chí</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / bảng đánh giá NCC để tự động chấm điểm (Excel / PDF / Word / Ảnh OCR)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc trọng số & điểm 1–10 của NCC A, B, C</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_ncc" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'ncc')" />
+          <button class="btn-upload" onclick="document.getElementById('up_ncc').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_ncc"></div>
+      </div>
         <table class="clean-tbl">
           <thead>
             <tr><th>Tiêu chí đánh giá</th><th>Trọng số (%)</th><th>NCC A</th><th>NCC B</th><th>NCC C</th></tr>
