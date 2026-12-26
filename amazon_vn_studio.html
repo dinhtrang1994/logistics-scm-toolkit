@@ -307,6 +307,17 @@ async function handleSmartUpload(inputEl, mode) {
       <div class="doc-drop">
         <div class="doc-drop-left">
           <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo giá sản phẩm / P&L Amazon)</strong>
+          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự lọc Giá bán, Sản lượng, COGS, Phí FBA, Referral %</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_amz_fee" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'amz_fee')" />
+          <button class="btn-upload" onclick="document.getElementById('up_amz_fee').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_amz_fee"></div>
+      </div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo giá sản phẩm / P&L Amazon)</strong>
           <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Giá bán, Sản lượng, COGS, Phí FBA, Referral %</span>
         </div>
         <div class="doc-drop-actions">
@@ -467,6 +478,17 @@ async function handleSmartUpload(inputEl, mode) {
       <div class="doc-drop">
         <div class="doc-drop-left">
           <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (File từ khóa CSV / Excel / TXT)</strong>
+          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự nạp toàn bộ từ khóa từ file Helium 10 / Excel vào bộ lọc</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_h10_seo" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'h10_seo')" />
+          <button class="btn-upload" onclick="document.getElementById('up_h10_seo').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_h10_seo"></div>
+      </div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (File từ khóa CSV / Excel / TXT)</strong>
           <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự nạp toàn bộ từ khóa từ file Helium 10 / Excel vào bộ lọc</span>
         </div>
         <div class="doc-drop-actions">
@@ -532,6 +554,17 @@ MULTI-PURPOSE WOOD BOARD: Ideal as a chopping board, charcuterie platter, or ser
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Thông số Chiến dịch Quảng cáo Amazon PPC <span class="badge b-blue">Adtomic Style</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo cáo Search Term / PPC Report)</strong>
+          <span>Hỗ trợ PDF, Excel (.xlsx/.csv), Word (.docx), TXT — Tự lọc Giá bán, CVR %, CPC, PPC Sales & Organic Sales</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_h10_ppc" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt" style="display:none" onchange="handleSmartUpload(this, 'h10_ppc')" />
+          <button class="btn-upload" onclick="document.getElementById('up_h10_ppc').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_h10_ppc"></div>
+      </div>
       <div class="doc-drop">
         <div class="doc-drop-left">
           <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo cáo Search Term / PPC Report)</strong>
