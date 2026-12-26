@@ -68,7 +68,7 @@
   <div class="hdr">
     <div>
       <h1>Amazon VN <span>Seller Pro Studio</span></h1>
-      <p>Xây dựng trực tiếp từ điều khoản, biểu phí, quy trình SIV & ưu đãi NSI trên <strong>sell.amazon.vn</strong></p>
+      <p>Chuẩn <strong>sell.amazon.vn</strong> & <strong>sell.amazon.com/global-selling</strong> (Biểu phí • SIV • NSI • BIL • ACCS • VAT)</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="pill" href="https://sell.amazon.vn/" target="_blank">Nguồn: sell.amazon.vn ↗</a>
@@ -82,6 +82,7 @@
     <button class="nav-btn active" onclick="switchTab('fee', this)">1. Biểu phí & So sánh Gói Cá nhân vs Chuyên nghiệp</button>
     <button class="nav-btn" onclick="switchTab('siv', this)">2. Checklist Hồ sơ & Quy trình Mở Tài Khoản VN (SIV)</button>
     <button class="nav-btn" onclick="switchTab('nsi', this)">3. Bộ kiểm tra Ưu đãi Nhà bán hàng mới (NSI & FBA)</button>
+    <button class="nav-btn" onclick="switchTab('global', this)" style="border-color:#ff9900">4. Mở rộng Toàn cầu (BIL • ACCS • VAT • Đa thị trường)</button>
   </div>
 </div>
 
@@ -183,6 +184,47 @@
     </div>
   </div>
 
+
+  <!-- ==================== TOOL 4: GLOBAL SELLING (BIL • ACCS • VAT) ==================== -->
+  <div id="tab-global" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Định giá Đa thị trường (BIL) & Phí Chuyển đổi Tiền tệ (ACCS) <span class="badge b-amz">sell.amazon.com/global-selling</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Giá bán chuẩn tại Mỹ — US (USD)</label><input id="gl_us" type="number" step="0.5" value="29.99" oninput="calcGlobal()"></div>
+          <div class="field"><label>Giá vốn + Ship QT trung bình (USD/đv)</label><input id="gl_cogs" type="number" step="0.1" value="9.0" oninput="calcGlobal()"></div>
+          <div class="field"><label>Phí chuyển đổi tiền tệ ACCS (%)</label><input id="gl_accs" type="number" step="0.05" value="1.25" oninput="calcGlobal()"></div>
+          <div class="field"><label>Chiến lược Fulfillment tại Châu Âu</label>
+            <select id="gl_ful" onchange="calcGlobal()">
+              <option value="remote" selected>Remote Fulfillment with FBA (1 kho gốc, không cần VAT đa nước)</option>
+              <option value="paneu">Pan-European FBA (Phí giao rẻ hơn, BẮT BUỘC VRN mọi nước lưu kho)</option>
+            </select>
+          </div>
+          <div class="field"><label>Số khu vực tài khoản liên kết (Linked Accounts)</label>
+            <select id="gl_reg" onchange="calcGlobal()">
+              <option value="1">1 Khu vực (Bắc Mỹ: US/CA/MX/BR)</option>
+              <option value="2" selected>2 Khu vực (Bắc Mỹ + Châu Âu EU/UK)</option>
+              <option value="4">4 Khu vực (Bắc Mỹ + EU/UK + Nhật + Úc)</option>
+            </select>
+          </div>
+          <div class="field"><label>Biên lợi nhuận mục tiêu giữ nguyên (%)</label><input id="gl_margin" type="number" step="1" value="22" oninput="calcGlobal()"></div>
+        </div>
+        <div class="note-box" id="gl_vat_note"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Bảng Giá Đề Xuất Theo Thị Trường & Biểu Đồ So Sánh <span class="badge b-green">Tự động quy đổi</span></div>
+        <div class="kpi-row">
+          <div class="kpi hl"><div class="kpi-lbl">Phí gói Linked Accounts</div><div class="kpi-val">$39,99/th</div><div class="kpi-sub" id="gl_sub_save">Tiết kiệm nhờ trần liên kết!</div></div>
+          <div class="kpi"><div class="kpi-lbl">Phí ACCS / đơn</div><div class="kpi-val" id="gl_accs_usd">$0</div><div class="kpi-sub">Chuẩn ACCS: 0,75%–1,5%</div></div>
+          <div class="kpi ok"><div class="kpi-lbl">Ngưỡng VAT Amazon thu hộ</div><div class="kpi-val">€150 / £135</div><div class="kpi-sub">Deemed Supplier (Remote FBA)</div></div>
+        </div>
+        <div class="chart-box" style="height:245px"><canvas id="chartGlobal"></canvas></div>
+        <div id="gl_table" style="margin-top:12px;font-size:0.86rem;overflow-x:auto"></div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -197,6 +239,7 @@ function switchTab(id, btn) {
   if (id === 'fee') calcAMZ();
   if (id === 'siv') updateSIVChart();
   if (id === 'nsi') calcNSI();
+  if (id === 'global') calcGlobal();
 }
 
 // ==================== TOOL 1: AMZ FEES ====================
