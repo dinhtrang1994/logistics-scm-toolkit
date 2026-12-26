@@ -304,6 +304,17 @@ async function handleSmartUpload(inputEl, mode) {
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Tham số Biểu phí & Lưu kho FBA <span class="badge b-amz">sell.amazon.vn</span></div>
+      <div class="doc-drop">
+        <div class="doc-drop-left">
+          <strong>Tải hồ sơ / chứng từ để tự động điền số liệu (Báo giá sản phẩm / P&L Amazon)</strong>
+          <span>Hỗ trợ PDF, Excel, Word, CSV, TXT & Ảnh chụp (JPG/PNG — OCR) — Tự lọc Giá bán, Sản lượng, COGS, Phí FBA, Referral %</span>
+        </div>
+        <div class="doc-drop-actions">
+          <input type="file" id="up_amz_fee" accept=".pdf,.xlsx,.xls,.csv,.docx,.txt,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleSmartUpload(this, 'amz_fee')" />
+          <button class="btn-upload" onclick="document.getElementById('up_amz_fee').click()">Tải file lên & Tự tính</button>
+        </div>
+        <div class="doc-status-msg" id="msg_amz_fee"></div>
+      </div>
         <div class="field">
           <label>Dán danh sách từ khóa thô (mỗi dòng hoặc cách nhau bằng dấu phẩy):</label>
           <textarea id="kw_raw" class="amz-ta" rows="4" oninput="processKW()">bamboo cutting board, wood cutting board, kitchen chopping board, bamboo cutting board with juice groove, eco friendly wood board, organic bamboo tray</textarea>
