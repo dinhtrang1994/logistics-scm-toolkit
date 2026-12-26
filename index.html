@@ -27,12 +27,12 @@
   .hdr-pill:hover { background: rgba(255,255,255,0.28); }
 
   /* Navigation */
-  .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
-  .nav { max-width: 1280px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; }
+  .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+  .nav { max-width: 1280px; margin: 0 auto; padding: 10px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 7px; }
   .nav-btn {
     border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted);
-    padding: 9px 15px; border-radius: 10px; font-size: 0.88rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; transition: all 0.16s;
+    padding: 7px 10px; border-radius: 9px; font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; text-align: center; transition: all 0.16s;
   }
   .nav-btn:hover { border-color: #93c5fd; color: var(--navy); }
   .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 3px 10px rgba(15,41,66,0.2); }
@@ -125,15 +125,15 @@
 
 <div class="nav-wrap">
   <div class="nav">
-    <button class="nav-btn active" onclick="switchTab('cbm', this)">1. Tính CBM & Xếp Container</button>
-    <button class="nav-btn" onclick="switchTab('tco', this)">2. Tính Giá FOB → CIF → TCO</button>
-    <button class="nav-btn" onclick="switchTab('eoq', this)">3. Tối ưu Tồn kho (EOQ • ROP • Q)</button>
-    <button class="nav-btn" onclick="switchTab('doc', this)">4. Checklist Bộ Chứng Từ XNK</button>
-    <button class="nav-btn" onclick="switchTab('ncc', this)">5. Chấm điểm Nhà Cung Cấp (Radar)</button>
-    <button class="nav-btn" onclick="switchTab('cb_profit', this)" style="border-color:#c4b5fd">6. Lợi nhuận TMĐT Xuyên Biên Giới</button>
-    <button class="nav-btn" onclick="switchTab('cb_restock', this)" style="border-color:#c4b5fd">7. Kế hoạch Restock FBA / 3PL</button>
-    <button class="nav-btn" onclick="switchTab('cb_chk', this)" style="border-color:#c4b5fd">8. Checklist Xuất Hàng FBA / DDP</button>
-    <button class="nav-btn" onclick="switchTab('ref', this)" style="border-color:#93c5fd">9. Quy đổi Mỹ↔Việt & 11 Incoterms 2020</button>
+    <button class="nav-btn active" onclick="switchTab('cbm', this)">1. CBM & Xếp Container</button>
+    <button class="nav-btn" onclick="switchTab('tco', this)">2. Giá FOB → CIF → TCO</button>
+    <button class="nav-btn" onclick="switchTab('eoq', this)">3. Tồn kho (EOQ • ROP)</button>
+    <button class="nav-btn" onclick="switchTab('doc', this)">4. Checklist Chứng từ XNK</button>
+    <button class="nav-btn" onclick="switchTab('ncc', this)">5. Chấm điểm NCC (Radar)</button>
+    <button class="nav-btn" onclick="switchTab('cb_profit', this)" style="border-color:#c4b5fd">6. Lãi Cross-Border</button>
+    <button class="nav-btn" onclick="switchTab('cb_restock', this)" style="border-color:#c4b5fd">7. Restock FBA / 3PL</button>
+    <button class="nav-btn" onclick="switchTab('cb_chk', this)" style="border-color:#c4b5fd">8. Checklist FBA / DDP</button>
+    <button class="nav-btn" onclick="switchTab('ref', this)" style="border-color:#93c5fd">9. Đổi đơn vị & Incoterms</button>
   </div>
 </div>
 

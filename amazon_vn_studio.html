@@ -21,9 +21,10 @@
   .pill { background: rgba(255,153,0,0.18); border: 1px solid rgba(255,153,0,0.5); color: #fde68a; padding: 6px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
   .pill:hover { background: rgba(255,153,0,0.3); }
 
-  .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
-  .nav { max-width: 1260px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; }
-  .nav-btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted); padding: 9px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); }
+  .nav { max-width: 1260px; margin: 0 auto; padding: 10px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 7px; }
+  .nav-btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted); padding: 7px 10px; border-radius: 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-align: center; transition: 0.15s; }
+  .nav-btn:hover { border-color: var(--amz-orange); color: var(--amz-navy); }
   .nav-btn.active { background: var(--amz-navy); color: #fff; border-color: var(--amz-navy); }
 
   .container { max-width: 1260px; margin: 22px auto; padding: 0 18px 56px; }
@@ -96,12 +97,12 @@
 
 <div class="nav-wrap">
   <div class="nav">
-    <button class="nav-btn active" onclick="switchTab('fee', this)">1. Biểu phí & So sánh Gói Cá nhân vs Chuyên nghiệp</button>
-    <button class="nav-btn" onclick="switchTab('siv', this)">2. Checklist Hồ sơ & Quy trình Mở Tài Khoản VN (SIV)</button>
-    <button class="nav-btn" onclick="switchTab('nsi', this)">3. Bộ kiểm tra Ưu đãi Nhà bán hàng mới (NSI & FBA)</button>
-    <button class="nav-btn" onclick="switchTab('global', this)" style="border-color:#ff9900">4. Mở rộng Toàn cầu (BIL • ACCS • VAT • Đa thị trường)</button>
-    <button class="nav-btn" onclick="switchTab('h10_seo', this)" style="border-color:#3b82f6">5. Listing SEO & Lọc Từ Khóa (Helium 10 Style)</button>
-    <button class="nav-btn" onclick="switchTab('h10_ppc', this)" style="border-color:#3b82f6">6. Tối ưu Amazon PPC (ACoS • TACoS • Max Bid)</button>
+    <button class="nav-btn active" onclick="switchTab('fee', this)">1. Biểu phí & Gói TK</button>
+    <button class="nav-btn" onclick="switchTab('siv', this)">2. Hồ sơ Mở TK (SIV)</button>
+    <button class="nav-btn" onclick="switchTab('nsi', this)">3. Ưu đãi NSI & FBA</button>
+    <button class="nav-btn" onclick="switchTab('global', this)" style="border-color:#ff9900">4. Toàn cầu (BIL/VAT)</button>
+    <button class="nav-btn" onclick="switchTab('h10_seo', this)" style="border-color:#3b82f6">5. Listing SEO (H10)</button>
+    <button class="nav-btn" onclick="switchTab('h10_ppc', this)" style="border-color:#3b82f6">6. Tối ưu PPC (H10)</button>
   </div>
 </div>
 
