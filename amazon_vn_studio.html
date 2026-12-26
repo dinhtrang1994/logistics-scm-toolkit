@@ -60,6 +60,14 @@
   .nsi-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; background: #fff; }
   .nsi-card.unlocked { border-color: #22c55e; background: #f0fdf4; }
   @media (max-width: 900px) { .grid-2, .form-grid { grid-template-columns: 1fr; } }
+
+  @media print {
+    header, .nav-wrap, .btn, .hdr-badges, .pill { display: none !important; }
+    body { background: #fff !important; }
+    .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+  }
+
 </style>
 </head>
 <body>
@@ -72,7 +80,8 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="pill" href="https://sell.amazon.vn/" target="_blank">Nguồn: sell.amazon.vn ↗</a>
-      <a class="pill" href="index.html">← Về 8 Công cụ Logistics</a>
+      <button class="pill" style="cursor:pointer" onclick="window.print()">Xuất Báo Cáo / PDF</button>
+      <a class="pill" href="index.html">← Về 9 Công cụ Logistics</a>
     </div>
   </div>
 </header>

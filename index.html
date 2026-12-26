@@ -97,6 +97,14 @@
   table.clean-tbl input { width: 68px; padding: 5px 7px; border-radius: 6px; border: 1.5px solid #cbd5e1; text-align: center; font-weight: 700; }
 
   @media (max-width: 900px) { .grid-2, .grid-eq, .form-grid { grid-template-columns: 1fr; } }
+
+  @media print {
+    header, .nav-wrap, .btn, .hdr-badges, .pill { display: none !important; }
+    body { background: #fff !important; }
+    .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+  }
+
 </style>
 </head>
 <body>
@@ -105,10 +113,10 @@
   <div class="hdr">
     <div>
       <h1>Logistics & SCM Pro Toolkit</h1>
-      <p>Bộ 8 Công Cụ Web Thực Chiến: Logistics • Chuỗi Cung Ứng • TMĐT Xuyên Biên Giới (Cross-Border)</p>
+      <p>Bộ 9 Công Cụ Web Thực Chiến: Logistics • Chuỗi Cung Ứng • TMĐT Xuyên Biên Giới (Cross-Border)</p>
     </div>
     <div class="hdr-badges">
-      <span class="hdr-pill">Miễn phí • Chạy trực tiếp</span>
+      <button class="hdr-pill" style="cursor:pointer" onclick="window.print()">Xuất Báo Cáo / PDF</button>
       <a class="hdr-pill" href="amazon_vn_studio.html" style="background:rgba(255,153,0,0.28);border-color:#ff9900;color:#fde68a">Amazon VN Studio (sell.amazon.vn) ↗</a>
       <a class="hdr-pill" href="https://dinhtrang1994.github.io/dashboard-on-thi-logistics/" target="_blank">Dashboard Ôn Thi →</a>
     </div>
@@ -125,6 +133,7 @@
     <button class="nav-btn" onclick="switchTab('cb_profit', this)" style="border-color:#c4b5fd">6. Lợi nhuận TMĐT Xuyên Biên Giới</button>
     <button class="nav-btn" onclick="switchTab('cb_restock', this)" style="border-color:#c4b5fd">7. Kế hoạch Restock FBA / 3PL</button>
     <button class="nav-btn" onclick="switchTab('cb_chk', this)" style="border-color:#c4b5fd">8. Checklist Xuất Hàng FBA / DDP</button>
+    <button class="nav-btn" onclick="switchTab('ref', this)" style="border-color:#93c5fd">9. Quy đổi Mỹ↔Việt & 11 Incoterms 2020</button>
   </div>
 </div>
 
@@ -403,6 +412,37 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODULE 9: UNIT CONVERTER & 11 INCOTERMS 2020 ==================== -->
+  <div id="tab-ref" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Quy đổi Chuẩn Mỹ ↔ Việt Nam (Cảnh báo giới hạn FBA) <span class="badge b-blue">2 chiều tức thì</span></div>
+        <div class="form-grid">
+          <div class="field"><label>Chiều dài (cm)</label><input id="u_cm" type="number" step="0.5" value="60" oninput="convLen('cm')"></div>
+          <div class="field"><label>Chiều dài (inch — FBA max 25")</label><input id="u_in" type="number" step="0.1" value="23.62" oninput="convLen('in')"></div>
+          <div class="field"><label>Trọng lượng (kg)</label><input id="u_kg" type="number" step="0.5" value="20" oninput="convWt('kg')"></div>
+          <div class="field"><label>Trọng lượng (lbs — FBA max 50 lbs)</label><input id="u_lb" type="number" step="0.1" value="44.09" oninput="convWt('lb')"></div>
+          <div class="field"><label>Thể tích (CBM / m³)</label><input id="u_cbm" type="number" step="0.1" value="1" oninput="convVol('cbm')"></div>
+          <div class="field"><label>Thể tích (Cubic Feet / ft³)</label><input id="u_ft3" type="number" step="0.5" value="35.31" oninput="convVol('ft3')"></div>
+        </div>
+        <div class="note-box" id="u_warn">Trạng thái: Đạt chuẩn kích thước & trọng lượng thùng FBA (≤ 25 inch & ≤ 50 lbs).</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Bảng Tra Cứu Nhanh 11 Điều Kiện Incoterms 2020
+          <select id="inc_filter" onchange="renderIncoterms()" style="padding:5px 10px;border-radius:8px;border:1.5px solid #cbd5e1;font-size:0.83rem;font-weight:700">
+            <option value="ALL">Tất cả 11 điều kiện</option>
+            <option value="ANY">7 điều kiện mọi phương thức</option>
+            <option value="SEA">4 điều kiện chỉ đường biển</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto"><table class="clean-tbl" id="incTable"></table></div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -422,6 +462,7 @@ function switchTab(id, btn) {
   if (id === 'cb_profit') calcCBProfit();
   if (id === 'cb_restock') calcRestock();
   if (id === 'cb_chk') updateCBDocChart();
+  if (id === 'ref') renderIncoterms();
 }
 
 // ==================== 1. CBM & CONTAINER ====================
